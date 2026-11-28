@@ -220,6 +220,21 @@ El worker reutiliza la misma lógica de descarga, sube el resultado al almacén 
 
 **Estado de la implementación:** los stores son en memoria. El worker solo se crea dentro de `node server/app.js` (`require.main === module`), por lo que el modo asíncrono funciona **solo en local/instancia única**. En Vercel, `api/index.js` importa la app sin worker y las invocaciones no comparten memoria: aunque se configure `JOBS_ENABLED`, los endpoints siguen desactivados y `/api/limits` informa `jobsEnabled: false`. Para habilitarlo allí hacen falta tres cosas: adaptadores compartidos (Redis para trabajos, Blob/S3 para artefactos) que implementen los contratos de `services/jobStore.js` y `services/artifactStore.js`, un proceso worker independiente, y una cola durable. La URL de descarga siempre será una ruta de esta API, así que los adaptadores solo gestionan bytes (`put`/`get`/`getContentType`/`delete`/`deleteExpired`). Por todo eso la variable está desactivada por defecto.
 
+Para usarlo en local, arranca el proceso principal con la variable activa:
+
+```powershell
+# PowerShell
+$env:JOBS_ENABLED='true'
+npm start
+```
+
+```bash
+# Unix
+JOBS_ENABLED=true npm start
+```
+
+Si el botón aparece pero `POST /api/jobs` responde `No encontrado`, la capability estaba desactualizada o la página apunta a otro proceso (por ejemplo, la app cargada como librería). La interfaz corrige el valor, oculta la opción y recomienda la descarga instantánea: **no es un fallo del enlace ni de SlideShare**.
+
 El handler de Vercel usa `maxDuration: 300` (Fluid Compute, plan Hobby) en lugar de los 60 s anteriores. Esto amplía el presupuesto de la descarga sincrónica; no sustituye a una cola durable.
 
 ## 💻 Lenguaje de Programación

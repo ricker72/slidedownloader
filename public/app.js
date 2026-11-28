@@ -737,12 +737,15 @@ async function handleBackgroundDownload() {
   setLoading(true);
   showStatus('info', 'Encolando trabajo...');
 
+  let enqueueStatus = 0;
+
   try {
     const response = await fetch('/api/jobs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(buildDownloadPayload(url)),
     });
+    enqueueStatus = response.status;
     const data = await readJson(response);
 
     if (!response.ok || !data.success || !data.pollUrl) {
@@ -756,8 +759,21 @@ async function handleBackgroundDownload() {
     pollJob({ startedAt: Date.now(), delay: JOB_POLL_INITIAL_MS, failures: 0 });
   } catch (error) {
     setLoading(false);
+
+    if (enqueueStatus === 404) {
+      // El servidor no ofrece trabajos: corregimos la capability cacheada y
+      // dejamos un único mensaje, sin repetir el texto del guardia de la API.
+      jobsEnabled = false;
+      if (serverLimits) serverLimits = { ...serverLimits, jobsEnabled: false };
+      renderJobsOption();
+      showStatus(
+        'error',
+        'El procesamiento en segundo plano no está disponible en este servidor. Usa la descarga instantánea.'
+      );
+      return;
+    }
+
     showStatus('error', error.message || 'No se pudo encolar el trabajo');
-    showErrorMessage(error.message || 'No se pudo encolar el trabajo.');
   }
 }
 

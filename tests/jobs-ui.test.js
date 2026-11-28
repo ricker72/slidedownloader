@@ -16,6 +16,20 @@ test('la UI sólo ofrece trabajos en background cuando el servidor lo habilita',
   assert.match(appJs, /jobsEnabled = limits\.jobsEnabled === true/);
 });
 
+test('un 404 al encolar desactiva el modo background y muestra un solo mensaje', () => {
+  const handler = appJs.match(/async function handleBackgroundDownload\(\)[\s\S]*?\n}\r?\n/);
+  assert.ok(handler, 'no se encontró handleBackgroundDownload');
+
+  const body = handler[0];
+  assert.match(body, /let enqueueStatus = 0/);
+  assert.match(body, /enqueueStatus = response\.status/);
+  assert.match(body, /enqueueStatus === 404/);
+  assert.match(body, /jobsEnabled = false/);
+  assert.match(body, /renderJobsOption\(\)/);
+  assert.match(body, /no está disponible en este servidor/);
+  assert.doesNotMatch(body, /showErrorMessage\(/);
+});
+
 test('la UI encola, sondea con backoff y muestra el enlace de descarga', () => {
   assert.match(appJs, /fetch\('\/api\/jobs'/);
   assert.match(appJs, /function pollJob\(/);
