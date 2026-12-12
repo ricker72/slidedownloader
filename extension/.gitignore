@@ -1,0 +1,21 @@
+# Dependencias
+node_modules/
+
+# Artefactos generados
+dist/
+releases/
+
+# Empaquetado
+*.zip
+*.xpi
+
+# Logs y SO
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

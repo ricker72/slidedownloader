@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "status": "prelaunch",
+  "stores": {
+    "chrome": null,
+    "firefox": null,
+    "edge": null,
+    "opera": null,
+    "safari": null
+  },
+  "releases": {
+    "chromium": null,
+    "firefoxSigned": null,
+    "source": "https://github.com/ricker72/slidedownloader"
+  },
+  "compatibility": {
+    "chrome": "planned",
+    "brave": "planned",
+    "edge": "planned",
+    "opera": "planned",
+    "vivaldi": "planned",
+    "firefox": "planned",
+    "safari": "planned"
+  }
+}

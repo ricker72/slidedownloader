@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light dark;
+  --sd-blue: #1a73e8;
+  --sd-text: #1f2328;
+  --sd-muted: #5f6368;
+  --sd-bg: #f8f9fb;
+  --sd-card: #ffffff;
+  --sd-border: #dadce0;
+  --sd-focus: 0 0 0 3px rgba(26, 115, 232, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sd-blue: #8ab4f8;
+    --sd-text: #e8eaed;
+    --sd-muted: #9aa0a6;
+    --sd-bg: #202124;
+    --sd-card: #292a2d;
+    --sd-border: #3c4043;
+    --sd-focus: 0 0 0 3px rgba(138, 180, 248, 0.45);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--sd-bg);
+  color: var(--sd-text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.options-shell {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+header p {
+  margin: 2px 0 0;
+  color: var(--sd-muted);
+  font-size: 13px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--sd-border);
+  border-radius: 12px;
+  background: var(--sd-card);
+  padding: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label {
+  font-weight: 600;
+}
+
+select {
+  min-height: 40px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+  background: var(--sd-bg);
+  color: var(--sd-text);
+  padding: 6px 10px;
+  font: inherit;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.checkbox input {
+  accent-color: var(--sd-blue);
+  width: 18px;
+  height: 18px;
+}
+
+.note {
+  margin: 0;
+  border-top: 1px solid var(--sd-border);
+  padding-top: 12px;
+  color: var(--sd-muted);
+  font-size: 13px;
+}
+
+.status-region {
+  min-height: 22px;
+  color: var(--sd-blue);
+  font-size: 13px;
+}
+
+footer {
+  font-size: 12px;
+}
+
+footer a {
+  color: var(--sd-blue);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--sd-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

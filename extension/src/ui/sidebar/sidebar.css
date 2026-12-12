@@ -1,0 +1,2 @@
+/* El sidebar de Firefox reutiliza exactamente el panel compartido. */
+@import url("panel.css");

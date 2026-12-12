@@ -1,0 +1,63 @@
+name: Browser Extension
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Install extension dependencies
+        run: npm --prefix extension ci
+
+      - name: Validate manifests
+        run: npm --prefix extension run validate:manifests
+
+      - name: Run extension tests
+        run: npm --prefix extension test
+
+      - name: Build all browser targets
+        run: npm --prefix extension run build:all
+
+      - name: Package extension builds
+        run: npm --prefix extension run package:all
+
+      - name: Check whitespace
+        run: git diff --check
+
+      - name: Audit extension dependencies
+        run: npm --prefix extension audit --audit-level=high
+        continue-on-error: false
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-builds
+          path: |
+            extension/dist/chromium
+            extension/dist/firefox
+          retention-days: 7
+
+      - name: Upload release packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-packages
+          path: |
+            extension/releases/*.zip
+            extension/releases/*.xpi
+          retention-days: 30

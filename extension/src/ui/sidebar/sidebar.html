@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es" data-slidedownloader-ui="sidebar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlideDownloader</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <img src="icons/icon-32.png" alt="" width="32" height="32">
+      <div class="app-heading">
+        <h1>SlideDownloader</h1>
+        <p id="source-label">Listo para analizar</p>
+      </div>
+      <a id="settings-button" class="icon-button" href="options.html" target="_blank" rel="noreferrer" aria-label="Configuración" title="Configuración">⚙</a>
+    </header>
+
+    <section id="empty-state" class="state-card">
+      <h2>Abre una presentación compatible</h2>
+      <p>Visita una página pública de SlideShare o Scribd y vuelve a abrir SlideDownloader.</p>
+    </section>
+
+    <section id="document-section" hidden>
+      <div class="document-heading">
+        <p id="document-source" class="eyebrow"></p>
+        <h2 id="document-title"></h2>
+        <p id="document-meta" class="muted"></p>
+      </div>
+
+      <div id="preview-grid" class="preview-grid" aria-label="Vista previa"></div>
+      <p id="preview-note" class="muted"></p>
+
+      <fieldset id="format-fieldset" class="field-group">
+        <legend>Formato</legend>
+        <div id="format-options" class="chip-options"></div>
+      </fieldset>
+
+      <fieldset id="quality-fieldset" class="field-group">
+        <legend>Calidad</legend>
+        <div class="chip-options">
+          <label><input type="radio" name="quality" value="hd"> HD</label>
+          <label><input type="radio" name="quality" value="sd"> SD</label>
+        </div>
+      </fieldset>
+
+      <button id="download-button" type="button" class="primary-button" disabled>
+        Generar y descargar
+      </button>
+      <div id="progress-region" class="status-region" role="status" aria-live="polite"></div>
+      <div id="error-region" class="error-region" role="alert" hidden></div>
+    </section>
+
+    <footer>
+      <a href="https://slide-downloader.vercel.app/extension" target="_blank" rel="noreferrer">
+        Ayuda y compatibilidad
+      </a>
+    </footer>
+  </main>
+  <script type="module" src="sidebar.js"></script>
+</body>
+</html>

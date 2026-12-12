@@ -1,0 +1,27 @@
+{
+  "name": "@slidedownloader/browser-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Extensión de navegador de SlideDownloader",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "clean": "node scripts/build.mjs --clean",
+    "build:chromium": "node scripts/build.mjs chromium",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "build:all": "node scripts/build.mjs all",
+    "validate:manifests": "node scripts/validate-manifests.mjs",
+    "test": "node --test tests/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "test:all": "npm run test && npm run test:integration",
+    "audit": "npm audit --audit-level=high",
+    "package:all": "node scripts/package-release.mjs all"
+  },
+  "devDependencies": {
+    "archiver": "8.0.0",
+    "esbuild": "0.28.2",
+    "webextension-polyfill": "0.12.0"
+  }
+}

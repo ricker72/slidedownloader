@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es" data-slidedownloader-ui="options">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuración — SlideDownloader</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="options-shell">
+    <header>
+      <img src="icons/icon-48.png" alt="" width="40" height="40">
+      <div>
+        <h1>Configuración</h1>
+        <p>Preferencias de SlideDownloader. Se guardan solo en este navegador.</p>
+      </div>
+    </header>
+
+    <form id="preferences-form">
+      <div class="field">
+        <label for="language">Idioma</label>
+        <select id="language" name="language">
+          <option value="auto">Automático</option>
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="pt">Português</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="format">Formato predeterminado</label>
+        <select id="format" name="format"></select>
+      </div>
+
+      <div class="field">
+        <label for="quality">Calidad predeterminada</label>
+        <select id="quality" name="quality">
+          <option value="hd">HD</option>
+          <option value="sd">SD</option>
+        </select>
+      </div>
+
+      <label class="checkbox">
+        <input id="save-as" type="checkbox" name="saveAs">
+        Mostrar el diálogo «Guardar como»
+      </label>
+
+      <p class="note">
+        Historial local: no disponible. La extensión no guarda un historial de
+        navegación ni documentos descargados.
+      </p>
+    </form>
+
+    <div id="options-status" class="status-region" role="status" aria-live="polite"></div>
+    <footer>
+      <a href="https://slide-downloader.vercel.app/extension" target="_blank" rel="noreferrer">
+        Ayuda y compatibilidad
+      </a>
+    </footer>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

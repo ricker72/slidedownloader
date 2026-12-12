@@ -9,7 +9,12 @@
     "dev": "node server/app.js",
     "test": "node --test tests/**/*.test.js",
     "typecheck": "tsc --noEmit -p jsconfig.json",
-    "vercel": "vercel"
+    "vercel": "vercel",
+    "extension:install": "npm --prefix extension ci",
+    "extension:build": "npm --prefix extension run build:all",
+    "extension:validate": "npm --prefix extension run validate:manifests",
+    "extension:test": "npm --prefix extension test",
+    "extension:package": "npm --prefix extension run package:all"
   },
   "keywords": [
     "slideshare",

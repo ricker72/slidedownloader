@@ -226,6 +226,7 @@ app.use(helmet({
 morgan.token('safe-url', (req) => String(req.originalUrl || '').replace(/([?&]token=)[^&]+/gi, '$1[REDACTED]'));
 app.use(morgan(':remote-addr - :remote-user [:date[clf]] ":method :safe-url" :status :res[content-length] ":referrer" ":user-agent"'));
 app.use(express.json({ limit: '10mb' }));
+
 app.use(express.static(publicDir, {
   maxAge: '1h',
   etag: true,
@@ -309,6 +310,11 @@ app.get('/preview', (req, res) => {
 app.get('/filtro', (req, res) => {
   res.set('Cache-Control', 'no-cache, must-revalidate');
   res.sendFile(path.join(publicDir, 'google.html'));
+});
+
+app.get('/extension', (req, res) => {
+  res.set('Cache-Control', 'no-cache, must-revalidate');
+  res.sendFile(path.join(publicDir, 'extension.html'));
 });
 
 app.get('/api/search/config', searchConfigLimiter, (req, res) => {
