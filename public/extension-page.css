@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    SlideDownloader — Extension Landing Page (Modern Redesign)
    ============================================================ */
 
@@ -366,8 +366,11 @@ img { max-width: 100%; height: auto; display: block; }
   50% { opacity: 0.6; transform: scale(0.9); }
 }
 
-/* Hero Title */
+/* Hero Title — always readable on light background */
+.page-extension .hero h1,
 .hero h1 {
+  color: var(--sd-text) !important;
+  -webkit-text-fill-color: var(--sd-text);
   margin: 0 0 20px;
   font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 800;
@@ -1354,4 +1357,24 @@ formats-table tbody tr:last-child td { border-bottom: none; }
   .bg-animation, .hero-preview, .topbar, .btn, .footer-social { display: none !important; }
   body { background: white; color: black; }
   .hero, .security-section, .install-section, .features-section, .formats-section, .faq-section, .cta-final { page-break-inside: avoid; }
+}
+/* Contrast fix for extension landing (overrides style.css if ever linked again) */
+.page-extension .hero h1 {
+  color: var(--sd-text) !important;
+  -webkit-text-fill-color: var(--sd-text) !important;
+}
+.page-extension .gradient-text {
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+[data-animate="stagger"] > * {
+  opacity: 1 !important;
+}
+.install-grid:empty::before {
+  content: "Cargando opciones de instalación…";
+  display: block;
+  text-align: center;
+  padding: 2rem;
+  color: #64748b;
+  grid-column: 1 / -1;
 }
