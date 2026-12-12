@@ -232,7 +232,7 @@ img { max-width: 100%; height: auto; display: block; }
    Header / Topbar
    ============================================================ */
 .topbar {
-  position: sticky;
+  position: fixed;`r`n  left: 0;`r`n  right: 0;`r`n  width: 100%;
   top: 0;
   z-index: var(--sd-z-sticky);
   background: rgba(255, 255, 255, 0.8);
@@ -1377,4 +1377,30 @@ formats-table tbody tr:last-child td { border-bottom: none; }
   padding: 2rem;
   color: #64748b;
   grid-column: 1 / -1;
+}
+/* Icon sprite must not take layout space + fixed topbar */
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.page-extension .topbar,
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 200;
+}
+.page-extension .hero {
+  padding-top: calc(100px + 72px);
+}
+@media (max-width: 768px) {
+  .page-extension .hero {
+    padding-top: calc(70px + 64px);
+  }
 }
