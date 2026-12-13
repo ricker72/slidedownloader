@@ -7,7 +7,7 @@
     "start": "node server/app.js",
     "start:scribd-relay": "node scribd-relay/server.js",
     "dev": "node server/app.js",
-    "test": "node --test tests",
+    "test": "node scripts/run-tests.js",
     "typecheck": "tsc --noEmit -p jsconfig.json",
     "vercel": "vercel",
     "extension:install": "npm --prefix extension ci",

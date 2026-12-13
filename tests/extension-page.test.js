@@ -129,3 +129,13 @@ test('la landing no carga fuentes, iconos ni librerías remotas de terceros', ()
   assert.doesNotMatch(html, /<script[^>]+src="https?:\/\//i);
   assert.match(html, /<script defer src="\/extension-page\.js"><\/script>/);
 });
+
+
+test('el comando npm test utiliza el runner portable de la suite raíz', () => {
+  const packageJson = JSON.parse(read('package.json'));
+  const runner = read('scripts/run-tests.js');
+  assert.equal(packageJson.scripts.test, 'node scripts/run-tests.js');
+  assert.match(runner, /readdirSync\(testDirectory/);
+  assert.match(runner, /--test/);
+  assert.match(runner, /stdio: 'inherit'/);
+});
