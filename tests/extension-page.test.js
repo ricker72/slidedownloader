@@ -145,3 +145,50 @@ test('el comando npm test utiliza el runner portable de la suite raíz', () => {
 test('el JavaScript de la landing pasa el parser de Node sin ejecutarse', () => {
   assert.doesNotThrow(() => new vm.Script(js, { filename: 'public/extension-page.js' }));
 });
+
+
+test('Express sirve la landing rediseñada y sus tres assets estáticos', async (t) => {
+  const app = require('../server/app');
+  const server = app.listen(0, '127.0.0.1');
+
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.once('listening', resolve);
+  });
+
+  t.after(() => new Promise((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+  }));
+
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const baseUrl = 'http://127.0.0.1:' + address.port;
+
+  const landingResponse = await fetch(baseUrl + '/extension');
+  assert.equal(landingResponse.status, 200);
+  assert.match(landingResponse.headers.get('content-type') || '', /text\/html/i);
+  const servedHtml = await landingResponse.text();
+  assert.match(servedHtml, /Descarga para tu navegador/);
+  assert.match(servedHtml, /data-download="chromium"/);
+  assert.match(servedHtml, /data-download="firefox"/);
+
+  const assets = [
+    { path: '/extension-page.css', contentType: /text\/css/i },
+    { path: '/extension-page.js', contentType: /javascript/i },
+    { path: '/extension-links.json', contentType: /application\/json/i }
+  ];
+
+  for (const asset of assets) {
+    const response = await fetch(baseUrl + asset.path);
+    assert.equal(response.status, 200, asset.path + ' debe responder HTTP 200');
+    assert.match(response.headers.get('content-type') || '', asset.contentType);
+    const body = await response.text();
+    assert.ok(body.length > 0, asset.path + ' no debe estar vacío');
+  }
+
+  const configResponse = await fetch(baseUrl + '/extension-links.json');
+  const servedConfig = await configResponse.json();
+  assert.equal(servedConfig.downloads.chromium.url, releaseFiles.chromium.url);
+  assert.equal(servedConfig.downloads.firefox.url, releaseFiles.firefox.url);
+});
