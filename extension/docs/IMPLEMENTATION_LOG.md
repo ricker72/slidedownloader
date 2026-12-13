@@ -1089,3 +1089,78 @@ Safari Web Extension:
 #### Decisión de salida
 
 **COMPLETADA (documentación y preparación).** La documentación, manifiesto base, fallback de descarga y detección de capacidades para Safari están completados. El código core ya soporta Safari sin cambios (detección dinámica + fallback). **La fase queda en estado "documentación completada, empaquetado y pruebas reales pendientes de entorno macOS".** No se puede avanzar a empaquetado real sin entorno macOS + Xcode + certificado Apple Developer. Se registra como completada la parte que no requiere entorno macOS.
+
+---
+
+# Trabajo web adicional — Rediseño de la página pública de la extensión
+
+**Fecha:** 2026-12-12
+**Rama:** feat/extension-landing-redesign
+**Pull Request:** https://github.com/ricker72/slidedownloader/pull/1
+**Alcance:** página pública de instalación y validación de distribución; no modifica el motor de descarga ni el core de la extensión.
+
+## Diagnóstico aplicado
+
+- Se reemplazó la landing anterior por una página de producto responsive con cabecera, mockup de interfaz, tarjetas de descarga, guías de instalación, características, integridad, VirusTotal, FAQ y footer.
+- Se eliminaron las llamadas al endpoint inexistente /api/virustotal y el control ficticio de reescaneo.
+- Se eliminaron estadísticas de detección no verificadas y afirmaciones absolutas de seguridad.
+- La página distingue el informe de URL de Chromium de las consultas individuales por SHA-256.
+- Se documentó el requisito de firma de Mozilla para Firefox estable; no se recomienda desactivar sus protecciones.
+- Los enlaces estáticos de los botones continúan disponibles aunque falle la lectura de extension-links.json.
+
+## Archivos de la landing y pruebas
+
+| Archivo | Cambio |
+|---|---|
+| public/extension.html | Nueva página semántica con exactamente dos enlaces de descarga: Chromium ZIP y Firefox XPI. |
+| public/extension-page.css | Nuevo diseño visual, responsive, foco visible y prefers-reduced-motion. |
+| public/extension-page.js | Validación de configuración, recomendación de navegador, copia de hashes, aviso accesible y animaciones discretas. Sin endpoint VirusTotal inventado. |
+| public/extension-links.json | Release V.0.1.0, nombres, tamaño, URL, SHA-256 y referencias VirusTotal. |
+| tests/extension-page.test.js | Pruebas de enlaces, hashes, alcance del reporte, instalación, seguridad de enlaces, accesibilidad, responsive, ausencia de dependencias remotas, sintaxis JS e integración HTTP de la landing y sus assets. |
+
+## Evidencia de release
+
+Los digest SHA-256 utilizados son los proporcionados por la API del release GitHub V.0.1.0:
+
+- Chromium ZIP: b99941b3e47fbe3070bb75d9580b911ea19ecc71531872d55081cec580793ddd
+- Firefox XPI: e7137bf13862bbd7e01db1a202eeb330542625f7f5b0451e0dd86bb32bdf8fe0
+
+El informe suministrado por el usuario corresponde a la URL del paquete Chromium, no a una certificación de ambos archivos. No se publican conteos de antivirus ni resultados de archivo que no se hayan verificado.
+
+## Ajuste de compatibilidad descubierto durante la validación
+
+La suite inicial reveló que el soporte raíz declarado como Node 18+ no coincidía con las dependencias instaladas: sharp 0.35.5 requiere Node 20.9 o superior, y la versión de nanoid resuelta por docx declara soporte Node 22, 24 y 26+. En Node 18, 17 archivos de la suite fallaban al cargar sharp.
+
+Para no ocultar esos fallos ni desactivar pruebas, se actualizó coherentemente:
+
+- package.json y package-lock.json: engines.node = ^22 || ^24 || >=26.
+- .github/workflows/tests.yml: matriz Node 22, 24 y 26.
+- README.md: badges, tabla de runtime y documentación de CI.
+- scripts/run-tests.js: descubrimiento explícito de los archivos tests/*.test.js, evitando el glob tests/**/*.test.js que no encontraba los tests de la raíz.
+- tests/ci-workflow.test.js: expectativas actualizadas para la matriz y el engine vigentes.
+
+Este ajuste se limita al runtime del proyecto raíz. La extensión sigue usando su paquete y flujo de CI independientes.
+
+## Verificación ejecutada en GitHub Actions
+
+**Workflow Tests:** ejecución 49064779808 — resultado success.
+
+| Node | npm ci | Typecheck | Sintaxis | Diff check | Suite |
+|---|---|---|---|---|---|
+| 22 | OK | OK | OK | OK | 269/269 |
+| 24 | OK | OK | OK | OK | 269/269 |
+| 26 | OK | OK | OK | OK | 269/269 |
+
+La suite incluye el smoke test HTTP que levanta Express en un puerto local y verifica que /extension, /extension-page.css, /extension-page.js y /extension-links.json responden correctamente, además de comprobar los dos enlaces.
+
+**Workflow Browser Extension:** ejecución 49064779873 — resultado success. El core y los paquetes de la extensión no fueron modificados en este trabajo.
+
+## Límites pendientes
+
+- No se ejecutó una comprobación visual manual en Chrome/Firefox con navegador gráfico.
+- No se realizó un despliegue de producción ni se afirma que la página pública de producción ya haya cambiado. Vercel sí generó un preview listo para este PR: https://slidedownloader-git-feat-extension-landing-redesign-ricker2.vercel.app/extension
+- La integración en main y el despliegue de producción dependen de revisar y fusionar el Pull Request.
+- No se verificó un resultado de antivirus de VirusTotal en tiempo real; se exponen los informes y hashes sin atribuir resultados inexistentes.
+
+**Estado de implementación y CI: COMPLETADO.**
+**Estado de publicación: PREVIEW LISTO; PRODUCCIÓN PENDIENTE DE MERGE Y DESPLIEGUE.**

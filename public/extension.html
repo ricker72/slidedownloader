@@ -1,602 +1,296 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Extensión SlideDownloader — Descarga SlideShare & Scribd con un clic 🚀</title>
-  <meta name="description" content="Descarga presentaciones de SlideShare y Scribd directamente desde tu navegador. Extensión oficial para Chrome, Firefox, Edge, Brave, Opera, Vivaldi y Safari. 100% segura, verificada por VirusTotal.">
-  <link rel="stylesheet" href="extension-page.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%232563EB' rx='22' height='100' width='100'/><path d='M50 22v34m0 0 12-12m-12 12-12-12M28 72h44' stroke='white' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fb">
+  <title>Extensión SlideDownloader para Chrome y Firefox</title>
+  <meta name="description" content="Instala SlideDownloader en Chrome o Firefox. Detecta presentaciones públicas de SlideShare y documentos de Scribd, muestra una vista previa y descarga en varios formatos.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://slide-downloader.vercel.app/extension">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%232f63dd'/%3E%3Cpath d='M24 9v19m0 0 7-7m-7 7-7-7M14 36h20' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/extension-page.css">
+  <script defer src="/extension-page.js"></script>
 </head>
 <body class="page-extension">
-  <!-- Sprite de iconos compartido -->
-  <svg class="icon-sprite" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="mark-gradient" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#60A5FA"/>
-        <stop offset="55%" stop-color="#2563EB"/>
-        <stop offset="100%" stop-color="#1E40AF"/>
-      </linearGradient>
-      <linearGradient id="hero-gradient" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#60A5FA"/>
-        <stop offset="50%" stop-color="#A855F7"/>
-        <stop offset="100%" stop-color="#EC4899"/>
-      </linearGradient>
-      <radialGradient id="glow-gradient" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.3"/>
-        <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <symbol id="i-chrome" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
-      <circle cx="12" cy="12" r="4" fill="currentColor"/>
-      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="i-brave" viewBox="0 0 24 24">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-10.5H8.5v-1h7v1z" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-edge" viewBox="0 0 24 24">
-      <path d="M21.5 11.5L3.5 1.5v20l18-10-18-10v20l18 10V11.5z" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-opera" viewBox="0 0 24 24">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-vivaldi" viewBox="0 0 24 24">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.5 9H6.5v2h11z" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-firefox" viewBox="0 0 24 24">
-      <path d="M15.5 3.5c-1.2-.5-2.5-.5-3.7 0l-5.5 2.2c-.7.3-1.2 1.1-1.1 1.8.1.7.7 1.2 1.4 1.2h.4c.5 0 1-.2 1.4-.6l2.4-1 2.4 1c.4.4.9.6 1.4.6h.4c.7 0 1.3-.5 1.4-1.2.1-.7-.4-1.5-1.1-1.8l-5.5-2.2z" fill="currentColor"/>
-      <path d="M6.5 9.5c-.6 0-1.1.5-1.1 1.1v5.9c0 .6.5 1.1 1.1 1.1h11c.6 0 1.1-.5 1.1-1.1v-5.9c0-.6-.5-1.1-1.1-1.1H6.5zm0 7.1h11V10.6H6.5v6z" fill="currentColor" opacity=".7"/>
-    </symbol>
-    <symbol id="i-safari" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
-      <path d="M12 4v6M12 14v6M7 7l3.5 3.5M13.5 13.5l3.5 3.5M4 12h6M14 12h6M7 17l3.5-3.5M13.5 10.5l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="i-check" viewBox="0 0 24 24">
-      <path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="i-external-link" viewBox="0 0 24 24">
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M15 3h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      <path d="M10 14 21 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="i-chevron-down" viewBox="0 0 24 24">
-      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M12 11v4M12 16h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="i-virustotal" viewBox="0 0 24 24">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.27z" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-download" viewBox="0 0 24 24">
-      <path d="M12 3v11m0 0 4.2-4.2M12 14 7.8 9.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M4 16.5V18a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24">
-      <path d="M12 2.5 13.9 9l6.6 1.9-6.6 1.9L12 19.4l-1.9-6.6L3.5 10.9 10.1 9z" fill="currentColor"/>
-      <path d="M18.5 15.5 19.3 18l2.5.8-2.5.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z" fill="currentColor" opacity=".7"/>
-    </symbol>
-    <symbol id="i-github" viewBox="0 0 24 24">
-      <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-star" viewBox="0 0 24 24">
-      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14l-5-4.87 1.18-6.88L12 5.23L18.18 8.5 24 9.27l-5 4.87L12 17.77z" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-rocket" viewBox="0 0 24 24">
-      <path d="M4.5 16.5c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm7.03-12.07l1.84 1.83 3.52-3.52 1.83 1.83L18.97 11l-1.83-1.83-3.52 3.52-1.83-1.83L5.52 3.5zM13.5 7.5c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-chevron-left" viewBox="0 0 24 24">
-      <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="i-chevron-right" viewBox="0 0 24 24">
-      <path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="i-book" viewBox="0 0 24 24">
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v-6.5A2.5 2.5 0 0 0 17.5 8H6.5A2.5 2.5 0 0 0 4 10.5V19.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M6.5 17H20M6.5 12.5h11M6.5 7.5h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </symbol>
-  </svg>
-
-  <header class="topbar">
-    <div class="container hero-container">
-      <div class="topbar-content">
-        <a class="brand" href="/" aria-label="SlideDownloader, inicio">
-          <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
-            <rect x="1" y="1" width="42" height="42" rx="13" fill="url(#mark-gradient)"/>
-            <path d="M22 10.5v15.2m0 0 5.6-5.6M22 25.7l-5.6-5.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M13 31.5h18" stroke="rgba(255,255,255,.65)" stroke-width="2.8" stroke-linecap="round"/>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SlideDownloader, página de inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="presentation">
+            <rect x="1" y="1" width="38" height="38" rx="12"></rect>
+            <path d="M20 8v17m0 0 6-6m-6 6-6-6M12 31h16"></path>
           </svg>
-          <span class="brand-name">Slide<span>Downloader</span></span>
-        </a>
-        <nav class="topbar-nav" aria-label="Navegación principal">
-          <a href="/google" class="topbar-pill" aria-label="Filtro de Presentaciones">
-            <svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>
-            <span>Filtro Presentaciones</span>
-          </a>
-          <a href="/ai" class="topbar-pill topbar-pill--ghost" aria-label="Asistente IA">
-            <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
-            <span>Asistente IA</span>
-          </a>
-          <a href="/scribd" class="topbar-pill topbar-pill--ghost" aria-label="Documentos Scribd">
-            <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
-            <span>Scribd</span>
-          </a>
-        </nav>
-      </div>
+        </span>
+        <span class="brand-wordmark">Slide<span>Downloader</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#caracteristicas">Características</a>
+        <a href="#instalacion">Instalación</a>
+        <a href="#seguridad">Seguridad</a>
+        <a class="nav-download" href="#descargas">Descargar <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
   </header>
 
-  <main>
-    <!-- Animated Background -->
-    <div class="bg-animation" aria-hidden="true">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-      <div class="grid-pattern"></div>
-    </div>
+  <main id="contenido">
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Extensión oficial · Versión <span data-version>0.1.0</span></p>
+          <h1>Tu material de estudio.<br><span>Un clic más cerca.</span></h1>
+          <p class="hero-lead">SlideDownloader reconoce presentaciones de SlideShare y documentos públicos de Scribd mientras navegas. Revisa la información, elige el formato y guarda tu archivo sin cambiar de pestaña.</p>
 
-    <!-- Hero Section -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container">
-        <div class="hero-content">
-          <!-- Trust Badge -->
-          <div class="hero-badge" data-animate="slide-up">
-            <span class="badge-dot" aria-hidden="true"></span>
-            <span>Extensión de Navegador Oficial</span>
-            <span class="badge-separator" aria-hidden="true">✦</span>
-            <span>SlideShare + Scribd</span>
-            <span class="badge-separator" aria-hidden="true">✦</span>
-            <span>100% Gratis y Seguro</span>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#descargas">Elegir mi navegador <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="https://github.com/ricker72/slidedownloader" target="_blank" rel="noopener noreferrer">Explorar el código <span aria-hidden="true">↗</span></a>
           </div>
 
-          <h1 id="hero-title" data-animate="slide-up" style="animation-delay: 100ms;">
-            Descarga presentaciones <br><span class="gradient-text">directamente desde tu navegador</span> 🚀
-          </h1>
+          <div class="hero-meta" aria-label="Información del producto">
+            <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"></path></svg> Gratis y de código abierto</span>
+            <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 4 4v5c0 4 2.5 7 6 9 3.5-2 6-5 6-9V4l-6-2Z"></path><path d="m7 10 2 2 4-4"></path></svg> Permisos acotados</span>
+          </div>
+        </div>
 
-          <p class="hero-lead" data-animate="slide-up" style="animation-delay: 200ms;">
-            Detecta automáticamente páginas de <strong>SlideShare</strong> y <strong>Scribd</strong>, muestra vista previa,
-            elige formato y calidad, y descarga al instante — sin salir de la pestaña.
-          </p>
+        <div class="product-stage" aria-label="Vista ilustrativa del panel de SlideDownloader">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div class="browser-frame">
+            <div class="browser-toolbar">
+              <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="address-bar"><span class="lock-icon" aria-hidden="true">⌑</span> slideshare.net / presentation</div>
+              <span class="toolbar-menu" aria-hidden="true">•••</span>
+            </div>
+            <div class="browser-page">
+              <div class="page-heading">
+                <span class="page-kicker">PRESENTACIÓN</span>
+                <span class="page-title-line"></span>
+                <span class="page-subtitle-line"></span>
+              </div>
+              <div class="slide-canvas">
+                <div class="slide-tag">01 / 24</div>
+                <div class="slide-title">Ideas que<br><b>se convierten</b><br>en proyectos.</div>
+                <div class="slide-lines"><i></i><i></i><i></i></div>
+                <div class="slide-shape" aria-hidden="true"><span></span><span></span><span></span></div>
+              </div>
+              <div class="page-thumbnails" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <aside class="extension-panel">
+              <div class="panel-top">
+                <span class="panel-brand-mark" aria-hidden="true">↓</span>
+                <span>SlideDownloader</span>
+                <span class="panel-menu" aria-hidden="true">•••</span>
+              </div>
+              <div class="panel-source"><span class="source-indicator"></span> SlideShare detectado</div>
+              <div class="panel-document">
+                <span class="document-icon" aria-hidden="true">▤</span>
+                <div><b>Ideas que se convierten</b><small>24 diapositivas · Presentación</small></div>
+              </div>
+              <div class="panel-label">FORMATO DE DESCARGA</div>
+              <div class="format-choice"><span>PDF</span><span class="format-check" aria-hidden="true">✓</span></div>
+              <div class="format-choice format-choice-muted"><span>PowerPoint</span><span>PPTX</span></div>
+              <div class="panel-download"><span aria-hidden="true">↓</span> Generar y descargar</div>
+              <div class="panel-foot">Vista ilustrativa de la interfaz</div>
+            </aside>
+          </div>
+          <div class="stage-caption"><span class="caption-dot" aria-hidden="true"></span> Detecta el contenido compatible en la página que visitas</div>
+        </div>
+      </div>
+    </section>
 
-          <!-- Main CTA -->
-          <div class="hero-cta" data-animate="slide-up" style="animation-delay: 300ms;">
-            <a href="#install-section" class="btn btn-primary btn-lg btn-pulse" id="main-cta">
-              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-              <span>Instalar Extensión Gratis</span>
-              <svg class="icon icon-right" aria-hidden="true"><use href="#i-external-link"/></svg>
+    <section class="capability-strip" aria-label="Resumen de compatibilidad">
+      <div class="container capability-inner">
+        <span class="capability-label">UNA EXTENSIÓN, DOS NAVEGADORES</span>
+        <div class="capability-item"><b>Chrome</b><span>Paquete Chromium</span></div>
+        <div class="capability-item"><b>Firefox</b><span>Paquete XPI</span></div>
+        <div class="capability-item"><b>SlideShare + Scribd</b><span>Fuentes compatibles</span></div>
+      </div>
+    </section>
+
+    <section class="section download-section" id="descargas" aria-labelledby="download-title">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">EMPIEZA EN UN MOMENTO</p>
+          <h2 id="download-title">Descarga para tu navegador</h2>
+          <p>Selecciona tu navegador. Cada botón descarga el paquete oficial publicado en GitHub Releases.</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="download-card" data-browser-card="chrome">
+            <div class="download-card-top">
+              <div class="browser-icon browser-icon-chrome" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#e9edf4"></circle><path fill="#e94235" d="M24 3a21 21 0 0 0-18.2 10.5l10.6 18.3h.1a11 11 0 0 1 9.5-16.4h21A21 21 0 0 0 24 3Z"></path><path fill="#34a853" d="M5.8 13.5A21 21 0 0 0 42 34.5L31.4 16.2H26a11 11 0 0 1-9.5 15.6L5.8 13.5Z"></path><path fill="#fbbc05" d="M42 34.5A21 21 0 0 0 47 24H26a11 11 0 0 1-9.5 7.8l-5.4 9.3A21 21 0 0 0 42 34.5Z"></path><circle cx="24" cy="24" r="9.5" fill="#4285f4" stroke="#fff" stroke-width="2"></circle></svg>
+              </div>
+              <span class="availability"><i></i> Disponible</span>
+            </div>
+            <div class="download-card-copy">
+              <p class="card-kicker">PARA CHROME Y CHROMIUM</p>
+              <h3>Google Chrome</h3>
+              <p>Paquete compatible con Chrome y navegadores basados en Chromium. Incluye los archivos listos para cargar desde el administrador de extensiones.</p>
+            </div>
+            <div class="package-meta"><span>ZIP</span><span>Versión <b data-version>0.1.0</b></span><span data-file-size="chromium">Paquete oficial</span></div>
+            <a class="button button-primary button-download" data-download="chromium" href="https://github.com/ricker72/slidedownloader/releases/download/V.0.1.0/slidedownloader-chromium-0.1.0.zip" aria-label="Descargar extensión SlideDownloader para Chrome, paquete ZIP">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 0 4-4m-4 4-4-4M3 15v2h14v-2"></path></svg>
+              Descargar para Chrome
+              <span aria-hidden="true">↓</span>
             </a>
-            <div class="cta-trust" aria-label="Indicadores de confianza">
-              <span class="trust-item">
-                <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
-                <span>Verificada por VirusTotal</span>
-              </span>
-              <span class="trust-divider" aria-hidden="true">•</span>
-              <span class="trust-item">
-                <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
-                <span>Open Source (MIT)</span>
-              </span>
-              <span class="trust-divider" aria-hidden="true">•</span>
-              <span class="trust-item">
-                <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-                <span>Código en GitHub</span>
-              </span>
-            </div>
-          </div>
+            <p class="card-footnote">Descarga desde GitHub Releases · <span data-file-name="chromium">slidedownloader-chromium-0.1.0.zip</span></p>
+          </article>
 
-          <!-- Live Demo Preview -->
-          <div class="hero-preview" data-animate="fade-in" style="animation-delay: 500ms;">
-            <div class="preview-window">
-              <div class="preview-header">
-                <div class="preview-dots">
-                  <span></span><span></span><span></span>
-                </div>
-                <span class="preview-url">slideshare.net/presentation/amazing-talk</span>
-                <button class="preview-refresh" aria-label="Actualizar vista previa" title="Actualizar">
-                  <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
-                </button>
+          <article class="download-card" data-browser-card="firefox">
+            <div class="download-card-top">
+              <div class="browser-icon browser-icon-firefox" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><defs><linearGradient id="firefox-a" x1="7" y1="7" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#ffbd4f"></stop><stop offset=".48" stop-color="#ff7139"></stop><stop offset="1" stop-color="#e52e71"></stop></linearGradient></defs><path fill="url(#firefox-a)" d="M41.7 13.6c-1.3-3.4-4-6.4-7.4-8.1.6 2 .5 3.8-.2 5.4-2.2-4.2-6.2-7.1-10.9-7.6 1.5 2.2 2.2 4.1 2.2 5.8-2.9-1.7-6.7-2.1-10-.8.9.8 1.6 1.6 2 2.6-6.4-.3-10.8 3.1-12.2 7.9 1.8-1.2 3.3-1.7 4.8-1.6-3.5 2.8-5.6 7.4-5.4 12.1.3 9.2 8.6 15.6 18.1 14.1 9.5-1.5 15.5-8.1 15.5-17.1 0-5-1.8-9.6-4.8-12.7 2.6.2 5.7 1.3 8.3 3.9Z"></path><path fill="#4c195f" d="M34.7 23.4c-1.4-5.8-7.3-9.6-13.4-8.1-4.7 1.1-7.3 5.6-6.3 10.1.8 3.5 4.4 6.2 8.2 5.3 2.6-.6 4.4-2.8 4.2-5.4-.1-1.4-.9-2.7-2.1-3.4 3.2-.4 6.2.2 9.4 1.5Z"></path></svg>
               </div>
-              <div class="preview-content">
-                <div class="preview-slide active">
-                  <div class="slide-placeholder">
-                    <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
-                    <span>Slide 1</span>
-                  </div>
-                </div>
-                <div class="preview-slide">
-                  <div class="slide-placeholder">
-                    <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
-                    <span>Slide 2</span>
-                  </div>
-                </div>
-                <div class="preview-slide">
-                  <div class="slide-placeholder">
-                    <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
-                    <span>Slide 3</span>
-                  </div>
-                </div>
-              </div>
-              <div class="preview-nav">
-                <button class="nav-btn" aria-label="Anterior" disabled><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-                <div class="slide-indicator"><span class="current">1</span>/12</div>
-                <button class="nav-btn" aria-label="Siguiente"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
-              </div>
+              <span class="availability"><i></i> Disponible</span>
             </div>
-            <p class="preview-caption">Vista previa en vivo — detecta y muestra slides automáticamente</p>
-          </div>
+            <div class="download-card-copy">
+              <p class="card-kicker">PARA MOZILLA FIREFOX</p>
+              <h3>Mozilla Firefox</h3>
+              <p>Paquete XPI específico para Firefox, con su manifiesto y comportamiento lateral adaptados al navegador de Mozilla.</p>
+            </div>
+            <div class="package-meta"><span>XPI</span><span>Versión <b data-version>0.1.0</b></span><span data-file-size="firefox">Paquete oficial</span></div>
+            <a class="button button-primary button-download" data-download="firefox" href="https://github.com/ricker72/slidedownloader/releases/download/V.0.1.0/slidedownloader-firefox-0.1.0.xpi" aria-label="Descargar extensión SlideDownloader para Firefox, paquete XPI">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 0 4-4m-4 4-4-4M3 15v2h14v-2"></path></svg>
+              Descargar para Firefox
+              <span aria-hidden="true">↓</span>
+            </a>
+            <p class="card-footnote">Descarga desde GitHub Releases · <span data-file-name="firefox">slidedownloader-firefox-0.1.0.xpi</span></p>
+          </article>
         </div>
+
+        <p class="download-source-note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 3 5v4c0 4.5 2.8 7.4 7 9 4.2-1.6 7-4.5 7-9V5l-7-3Z"></path><path d="m7 10 2 2 4-4"></path></svg> Los enlaces apuntan directamente a los artefactos del release <a href="https://github.com/ricker72/slidedownloader/releases/tag/V.0.1.0" target="_blank" rel="noopener noreferrer">V.0.1.0 en GitHub</a>.</p>
       </div>
     </section>
 
-    <!-- VirusTotal Verification Section -->
-    <section class="security-section" aria-labelledby="security-title">
+    <section class="section install-section" id="instalacion" aria-labelledby="install-title">
       <div class="container">
-        <div class="security-card" data-animate="slide-up">
-          <div class="security-icon">
-            <svg class="icon" aria-hidden="true"><use href="#i-virustotal"/></svg>
-          </div>
-          <div class="security-content">
-            <h2 id="security-title">Seguridad verificada por <span class="gradient-text">VirusTotal</span> 🛡️</h2>
-            <p>Tu seguridad es nuestra prioridad. La extensión se escanea automáticamente en cada release.</p>
-            <div class="security-stats">
-              <div class="stat-item">
-                <span class="stat-value" id="vt-detections">0/0</span>
-                <span class="stat-label">Detecciones</span>
-              </div>
-              <div class="stat-divider" aria-hidden="true"></div>
-              <div class="stat-item">
-                <span class="stat-value" id="vt-engines">0</span>
-                <span class="stat-label">Motores</span>
-              </div>
-              <div class="stat-divider" aria-hidden="true"></div>
-              <div class="stat-item">
-                <span class="stat-value" id="vt-last-scan">--</span>
-                <span class="stat-label">Último escaneo</span>
-              </div>
-            </div>
-            <div class="security-actions">
-              <a href="https://www.virustotal.com/gui/file/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="vt-view-report">
-                <svg class="icon" aria-hidden="true"><use href="#i-external-link"/></svg>
-                Ver reporte completo en VirusTotal
-              </a>
-              <button class="btn btn-ghost" id="vt-rescan" aria-label="Solicitar nuevo escaneo">
-                <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
-                Solicitar nuevo escaneo
-              </button>
-            </div>
-            <div class="security-badges" aria-label="Certificaciones de seguridad">
-              <span class="badge badge-success">
-                <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
-                0 Detecciones maliciosas
-              </span>
-              <span class="badge badge-info">
-                <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
-                Sin permisos de riesgo
-              </span>
-              <span class="badge badge-info">
-                <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-                Código abierto (MIT)
-              </span>
-            </div>
-          </div>
+        <div class="section-heading section-heading-left">
+          <p class="eyebrow">CONFIGURACIÓN INICIAL</p>
+          <h2 id="install-title">Instálala en unos pasos</h2>
+          <p>El proceso cambia según el navegador. Sigue únicamente las instrucciones de tu paquete.</p>
         </div>
-      </div>
-    </section>
+        <div class="install-guides">
+          <article class="install-guide">
+            <div class="guide-heading"><span class="guide-number">01</span><div><p class="card-kicker">PAQUETE ZIP</p><h3>Chrome y navegadores Chromium</h3></div></div>
+            <ol class="steps-list">
+              <li><span>1</span><div><b>Descarga y extrae el ZIP</b><p>Guarda el archivo y descomprímelo en una carpeta que no vayas a mover.</p></div></li>
+              <li><span>2</span><div><b>Abre el administrador</b><p>Visita <code>chrome://extensions</code> en Chrome.</p></div></li>
+              <li><span>3</span><div><b>Activa el modo desarrollador</b><p>Enciende el interruptor «Modo de desarrollador».</p></div></li>
+              <li><span>4</span><div><b>Carga la extensión</b><p>Pulsa «Cargar descomprimida» y selecciona la carpeta extraída que contiene <code>manifest.json</code>.</p></div></li>
+            </ol>
+            <a class="guide-link" href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked" target="_blank" rel="noopener noreferrer">Guía oficial de Chrome <span aria-hidden="true">↗</span></a>
+          </article>
 
-    <!-- Install Section -->
-    <section id="install-section" class="install-section" aria-labelledby="install-title">
-      <div class="container">
-        <div class="section-header" data-animate="slide-up">
-          <h2 id="install-title">Instala en tu navegador favorito 🌐</h2>
-          <p>Compatible con todos los navegadores modernos. Elige el tuyo y comienza en segundos.</p>
-        </div>
-
-        <div class="install-grid" id="install-grid" role="list"></div>
-
-        <div class="install-note" data-animate="fade-in">
-          <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
-          <p><strong>¿Tu navegador no está en la lista?</strong> Funciona en cualquier navegador basado en Chromium (Brave, Vivaldi, Opera, Edge, etc.) instalando desde la Chrome Web Store.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features Section -->
-    <section class="features-section" aria-labelledby="features-title">
-      <div class="container">
-        <div class="section-header" data-animate="slide-up">
-          <h2 id="features-title">¿Por qué elegir SlideDownloader? ⭐</h2>
-          <p>Potente, rápido y respetuoso con tu privacidad.</p>
-        </div>
-        <div class="features-grid" data-animate="stagger">
-          <article class="feature-card">
-            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></div>
-            <h3>Detección Inteligente</h3>
-            <p>Detecta automáticamente URLs de SlideShare y Scribd al abrir la pestaña. Sin configuración manual.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></div>
-            <h3>Vista Previa Instantánea</h3>
-            <p>Ve miniaturas de las diapositivas antes de descargar. Hasta 24 slides en SlideShare, 6 en Scribd.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg></div>
-            <h3>Múltiples Formatos</h3>
-            <p>PDF, PPTX, PPSX, POTX, DOCX, TXT, MD. Calidad HD o SD según tus necesidades.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
-            <h3>Privacidad Primero</h3>
-            <p>Sin tracking, sin analytics, sin cuentas. Solo se comunica con nuestro backend al descargar.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg></div>
-            <h3>Manejo de Rate Limits</h3>
-            <p>Gestiona automáticamente errores 429 con reintentos inteligentes y mensajes claros.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></div>
-            <h3>Open Source</h3>
-            <p>Código 100% transparente en GitHub. Licencia MIT. Comunidad bienvenida.</p>
+          <article class="install-guide">
+            <div class="guide-heading"><span class="guide-number">02</span><div><p class="card-kicker">PAQUETE XPI</p><h3>Mozilla Firefox</h3></div></div>
+            <ol class="steps-list">
+              <li><span>1</span><div><b>Descarga el archivo XPI</b><p>Guarda <code>slidedownloader-firefox-0.1.0.xpi</code> en tu equipo.</p></div></li>
+              <li><span>2</span><div><b>Abre Complementos</b><p>Visita <code>about:addons</code> desde la barra de direcciones.</p></div></li>
+              <li><span>3</span><div><b>Instala desde archivo</b><p>Abre el menú de herramientas y selecciona «Instalar complemento desde archivo».</p></div></li>
+              <li><span>4</span><div><b>Confirma los permisos</b><p>Revisa el aviso de Firefox y confirma solo si coincide con lo esperado.</p></div></li>
+            </ol>
+            <div class="notice notice-neutral"><b>Firma de Mozilla</b><p>Firefox estable exige que las extensiones estén firmadas por Mozilla. Si Firefox rechaza el XPI por falta de firma, no desactives la protección del navegador: utiliza un paquete firmado publicado por el desarrollador.</p></div>
+            <a class="guide-link" href="https://support.mozilla.org/en-US/kb/add-on-signing-in-firefox" target="_blank" rel="noopener noreferrer">Política oficial de firma de Firefox <span aria-hidden="true">↗</span></a>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Formats Section -->
-    <section class="formats-section" aria-labelledby="formats-title">
+    <section class="section features-section" id="caracteristicas" aria-labelledby="features-title">
       <div class="container">
-        <div class="section-header" data-animate="slide-up">
-          <h2 id="formats-title">Formatos Soportados 📄</h2>
-          <p>Elige el que mejor se adapte a tu flujo de trabajo.</p>
+        <div class="section-heading">
+          <p class="eyebrow">HECHA PARA CONSULTAR Y ESTUDIAR</p>
+          <h2 id="features-title">Lo importante, sin rodeos</h2>
+          <p>Las herramientas principales están dentro del navegador, justo donde las necesitas.</p>
         </div>
-        <div class="formats-table" data-animate="slide-up">
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Formato</th>
-                  <th>Extensión</th>
-                  <th>SlideShare</th>
-                  <th>Scribd</th>
-                  <th>Ideal para</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>PowerPoint</strong></td><td>.pptx</td><td>✅ HD/SD</td><td>✅ HD/SD</td><td>Edición completa, Google Slides, Keynote</td></tr>
-                <tr><td><strong>Presentación</strong></td><td>.ppsx</td><td>✅ HD/SD</td><td>✅ HD/SD</td><td>Reproducción automática (modo kiosco)</td></tr>
-                <tr><td><strong>Plantilla</strong></td><td>.potx</td><td>✅ HD/SD</td><td>✅ HD/SD</td><td>Crear presentaciones base reutilizables</td></tr>
-                <tr><td><strong>PDF</strong></td><td>.pdf</td><td>✅ HD/SD</td><td>✅ HD/SD</td><td>Compartir, imprimir, archivar</td></tr>
-                <tr><td><strong>Word</strong></td><td>.docx</td><td>✅ HD/SD</td><td>✅ HD/SD</td><td>Editar texto, extraer contenido</td></tr>
-                <tr><td><strong>Texto plano</strong></td><td>.txt</td><td>✅ Solo SD</td><td>❌</td><td>Lectura rápida, búsqueda, IA</td></tr>
-                <tr><td><strong>Markdown</strong></td><td>.md</td><td>✅ Solo SD</td><td>❌</td><td>Documentación técnica, blogs, GitHub</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="table-note" data-animate="fade-in">💡 Scribd: máx. 60 páginas, solo si el autor permite descarga. SlideShare: hasta 80 slides (200 en local).</p>
+        <div class="features-grid">
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM8 20h8M12 17v3"></path><path d="m8 10 2.5 2.5L16 7"></path></svg></span><h3>Detección automática</h3><p>Reconoce páginas compatibles de SlideShare y documentos públicos de Scribd mientras navegas.</p></article>
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10M7 12h6M7 16h8"></path></svg></span><h3>Vista previa</h3><p>Consulta los datos del documento y revisa las diapositivas disponibles antes de generar el archivo.</p></article>
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"></path><path d="M14 3v6h5M8 14h8M8 17h6"></path></svg></span><h3>Varios formatos</h3><p>Exporta a PDF, PowerPoint, Word y formatos de texto cuando estén disponibles para la fuente.</p></article>
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"></path><path d="M4 17v3h16v-3"></path></svg></span><h3>Descargas bajo tu control</h3><p>Elige el formato y las opciones disponibles. La extensión informa de errores y límites sin reintentar en secreto.</p></article>
         </div>
       </div>
     </section>
 
-    <!-- FAQ Section -->
-    <section class="faq-section" aria-labelledby="faq-title">
+    <section class="section security-section" id="seguridad" aria-labelledby="security-title">
       <div class="container">
-        <div class="section-header" data-animate="slide-up">
-          <h2 id="faq-title">Preguntas Frecuentes ❓</h2>
-          <p>Todo lo que necesitas saber.</p>
+        <div class="security-intro">
+          <div class="security-copy">
+            <p class="eyebrow">TRANSPARENCIA Y VERIFICACIÓN</p>
+            <h2 id="security-title">Comprueba lo que instalas.</h2>
+            <p>SlideDownloader es de código abierto. Publicamos los paquetes en GitHub y mostramos sus hashes SHA-256 para que puedas comprobar que el archivo descargado coincide con el release.</p>
+            <a class="button button-dark" href="https://github.com/ricker72/slidedownloader" target="_blank" rel="noopener noreferrer">Revisar el código fuente <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="security-symbol" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 8 16 25v30c0 28 17 48 44 59 27-11 44-31 44-59V25L60 8Z"></path><path d="m39 60 14 14 29-31"></path></svg></div>
         </div>
-        <div class="faq-list" id="faq-list" data-animate="stagger"></div>
+
+        <div class="integrity-panel">
+          <div class="integrity-heading"><div><p class="card-kicker">INTEGRIDAD DE LOS PAQUETES</p><h3>Hashes SHA-256 publicados</h3></div><span class="integrity-tag">Release V.0.1.0</span></div>
+          <div class="hash-row">
+            <div class="hash-file"><span class="file-type">ZIP</span><div><b>Chromium</b><small>slidedownloader-chromium-0.1.0.zip</small></div></div>
+            <code data-hash="chromium">b99941b3e47fbe3070bb75d9580b911ea19ecc71531872d55081cec580793ddd</code>
+            <button class="copy-button" type="button" data-copy-hash="chromium" aria-label="Copiar SHA-256 del paquete Chromium">Copiar</button>
+            <a class="hash-report-link" href="https://www.virustotal.com/gui/file/b99941b3e47fbe3070bb75d9580b911ea19ecc71531872d55081cec580793ddd/detection" target="_blank" rel="noopener noreferrer">Buscar por SHA-256 ↗</a>
+          </div>
+          <div class="hash-row">
+            <div class="hash-file"><span class="file-type file-type-xpi">XPI</span><div><b>Firefox</b><small>slidedownloader-firefox-0.1.0.xpi</small></div></div>
+            <code data-hash="firefox">e7137bf13862bbd7e01db1a202eeb330542625f7f5b0451e0dd86bb32bdf8fe0</code>
+            <button class="copy-button" type="button" data-copy-hash="firefox" aria-label="Copiar SHA-256 del paquete Firefox">Copiar</button>
+            <a class="hash-report-link" href="https://www.virustotal.com/gui/file/e7137bf13862bbd7e01db1a202eeb330542625f7f5b0451e0dd86bb32bdf8fe0/detection" target="_blank" rel="noopener noreferrer">Buscar por SHA-256 ↗</a>
+          </div>
+          <p class="hash-help">Para verificar un archivo local, calcula su SHA-256 y compáralo carácter por carácter con el valor publicado. Una coincidencia confirma integridad respecto a ese hash, no garantiza por sí sola que el archivo esté libre de malware.</p>
+        </div>
+
+        <div class="virustotal-panel">
+          <div class="vt-mark" aria-hidden="true">VT</div>
+          <div class="vt-copy"><p class="card-kicker">INFORME COMPARTIDO</p><h3>Análisis de la URL de descarga de Chromium</h3><p>Este informe corresponde a la URL analizada en VirusTotal. No debe interpretarse como un análisis individual de ambos archivos ni como una certificación de seguridad.</p></div>
+          <a class="button button-outline" href="https://www.virustotal.com/gui/url/98b2fce29a1642707d2b238e9f8c2882bf69fac13d834f18f863a464b7c2b4a8/gti-summary" target="_blank" rel="noopener noreferrer">Ver informe de VirusTotal <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="security-footnotes">
+          <p><b>Privacidad:</b> la extensión solicita permisos del navegador para administrar descargas, guardar preferencias y mostrar su panel. Consulta el <a href="https://github.com/ricker72/slidedownloader/blob/main/extension/docs/PRIVACY_DATA_MAP.md" target="_blank" rel="noopener noreferrer">mapa de datos y privacidad</a>.</p>
+          <p><b>Alcance de VirusTotal:</b> los resultados pueden cambiar con el tiempo. Revisa la fecha, el objeto analizado y los motores que aparecen en el informe antes de sacar conclusiones.</p>
+        </div>
       </div>
     </section>
 
-    <!-- CTA Final -->
-    <section class="cta-final" aria-labelledby="cta-title">
-      <div class="container">
-        <div class="cta-card" data-animate="slide-up">
-          <div class="cta-content">
-            <h2 id="cta-title">¿Listo para descargar sin límites? 🚀</h2>
-            <p>Únete a miles de usuarios que ya ahorran tiempo con SlideDownloader.</p>
-            <div class="cta-buttons">
-              <a href="#install-section" class="btn btn-primary btn-lg">
-                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-                Instalar Ahora - Gratis
-              </a>
-              <a href="https://github.com/ricker72/slidedownloader" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">
-                <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-                Ver Código en GitHub
-              </a>
-            </div>
-            <p class="cta-stats">
-              <span>✅ <strong>256 tests</strong> pasando</span>
-              <span>🛡️ <strong>0 detecciones</strong> VirusTotal</span>
-              <span>⭐ <strong>Open Source</strong> MIT</span>
-            </p>
-          </div>
+    <section class="section faq-section" id="preguntas" aria-labelledby="faq-title">
+      <div class="container faq-layout">
+        <div class="section-heading section-heading-left">
+          <p class="eyebrow">PREGUNTAS FRECUENTES</p>
+          <h2 id="faq-title">Antes de instalar</h2>
+          <p>Información práctica sobre compatibilidad, permisos y uso.</p>
         </div>
+        <div class="faq-list">
+          <details class="faq-item"><summary>¿Qué páginas reconoce la extensión?<span aria-hidden="true">+</span></summary><p>Detecta páginas compatibles de SlideShare y documentos públicos de Scribd. La disponibilidad de formatos depende de cada documento y de las condiciones del servicio de origen.</p></details>
+          <details class="faq-item"><summary>¿La extensión es gratuita?<span aria-hidden="true">+</span></summary><p>Sí. El proyecto se distribuye bajo licencia MIT y su código fuente está disponible públicamente en GitHub.</p></details>
+          <details class="faq-item"><summary>¿Qué datos utiliza?<span aria-hidden="true">+</span></summary><p>La extensión detecta la URL de la página compatible. Cuando decides inspeccionar o descargar, envía esa URL al backend de SlideDownloader. No necesita leer cookies, contraseñas ni el historial de navegación. Consulta el mapa de privacidad para conocer los detalles.</p></details>
+          <details class="faq-item"><summary>¿Puedo instalarla en Edge, Brave u otro Chromium?<span aria-hidden="true">+</span></summary><p>El paquete Chromium está preparado para Chrome y utiliza APIs de extensiones compatibles con varios navegadores Chromium. La compatibilidad específica puede variar y no todos los navegadores adicionales han completado pruebas manuales.</p></details>
+          <details class="faq-item"><summary>¿Por qué Firefox podría rechazar el archivo XPI?<span aria-hidden="true">+</span></summary><p>Las versiones estables de Firefox exigen que las extensiones estén firmadas por Mozilla. Si el paquete no tiene una firma válida, Firefox lo bloqueará. No es necesario ni recomendable desactivar esa protección.</p></details>
+          <details class="faq-item"><summary>¿Qué hago si una descarga falla?<span aria-hidden="true">+</span></summary><p>Comprueba que el documento sea público y vuelve a revisar los límites o avisos que muestra la extensión. Algunos servicios limitan temporalmente las solicitudes o no permiten descargar determinados documentos.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="container final-cta-inner">
+        <div><p class="eyebrow">LISTA PARA ACOMPAÑARTE</p><h2>Haz más útil tu próxima visita.</h2><p>Instala SlideDownloader y lleva tus presentaciones contigo.</p></div>
+        <a class="button button-light" href="#descargas">Ver descargas <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>
 
-  <footer class="footer" role="contentinfo">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand-col">
-          <a class="footer-brand" href="/" aria-label="SlideDownloader, inicio">
-            <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
-              <rect x="1" y="1" width="42" height="42" rx="13" fill="url(#mark-gradient)"/>
-              <path d="M22 10.5v15.2m0 0 5.6-5.6M22 25.7l-5.6-5.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M13 31.5h18" stroke="rgba(255,255,255,.65)" stroke-width="2.8" stroke-linecap="round"/>
-            </svg>
-            <span>SlideDownloader</span>
-          </a>
-          <p>Descarga presentaciones de SlideShare y Scribd directamente desde tu navegador. Rápido, seguro y gratuito.</p>
-          <div class="footer-social">
-            <a href="https://github.com/ricker72/slidedownloader" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-            </a>
-            <a href="https://www.virustotal.com/gui/home/search" target="_blank" rel="noopener noreferrer" aria-label="VirusTotal">
-              <svg class="icon" aria-hidden="true"><use href="#i-virustotal"/></svg>
-            </a>
-            <a href="mailto:security@slide-downloader.vercel.app" aria-label="Contacto seguridad">
-              <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
-            </a>
-          </div>
-        </div>
-        <nav class="footer-nav" aria-label="Enlaces rápidos">
-          <h4>Producto</h4>
-          <ul>
-            <li><a href="/">Inicio</a></li>
-            <li><a href="/extension">Extensión Navegador</a></li>
-            <li><a href="/google">Filtro Presentaciones</a></li>
-            <li><a href="/ai">Asistente IA</a></li>
-            <li><a href="/scribd">Scribd Downloader</a></li>
-          </ul>
-        </nav>
-        <nav class="footer-nav" aria-label="Soporte">
-          <h4>Soporte</h4>
-          <ul>
-            <li><a href="/privacy">Política de Privacidad</a></li>
-            <li><a href="https://github.com/ricker72/slidedownloader/issues" target="_blank" rel="noopener noreferrer">Reportar Bug</a></li>
-            <li><a href="https://github.com/ricker72/slidedownloader/discussions" target="_blank" rel="noopener noreferrer">Comunidad</a></li>
-            <li><a href="/docs">Documentación</a></li>
-          </ul>
-        </nav>
-        <nav class="footer-nav" aria-label="Legal">
-          <h4>Legal</h4>
-          <ul>
-            <li><a href="/terms">Términos de Uso</a></li>
-            <li><a href="/privacy">Privacidad</a></li>
-            <li><a href="/security">Seguridad</a></li>
-            <li><a href="/cookies">Cookies</a></li>
-          </ul>
-        </nav>
-      </div>
-      <div class="footer-bottom">
-        <p>&copy; 2026 SlideDownloader. Todos los derechos reservados. Hecho con ❤️ por <a href="https://github.com/ricker72">ricker72</a>.</p>
-        <p class="footer-license">Código bajo licencia MIT. <a href="https://github.com/ricker72/slidedownloader/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Ver licencia</a>.</p>
-      </div>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="/" aria-label="SlideDownloader, inicio"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="12"></rect><path d="M20 8v17m0 0 6-6m-6 6-6-6M12 31h16"></path></svg></span><span class="brand-wordmark">Slide<span>Downloader</span></span></a>
+      <p>Hecho para aprender mejor. <span>© <span data-current-year>2026</span> SlideDownloader</span></p>
+      <div class="footer-links"><a href="https://github.com/ricker72/slidedownloader" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/ricker72/slidedownloader/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia MIT</a><a href="https://github.com/ricker72/slidedownloader/issues" target="_blank" rel="noopener noreferrer">Soporte</a></div>
     </div>
   </footer>
 
-  <script src="extension-page.js"></script>
-  <script>
-    // Initialize Intersection Observer for scroll animations
-    (function() {
-      'use strict';
-      
-      const observerOptions = {
-        root: null,
-        rootMargin: '0px 0px -50px 0px',
-        threshold: 0.1
-      };
-      
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('animate-in');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, observerOptions);
-      
-      // Observe all elements with data-animate
-      document.querySelectorAll('[data-animate]').forEach(el => {
-        observer.observe(el);
-      });
-      
-      // Hero preview slide animation
-      const previewSlides = document.querySelectorAll('.preview-slide');
-      const prevBtn = document.querySelector('.nav-btn[aria-label="Anterior"]');
-      const nextBtn = document.querySelector('.nav-btn[aria-label="Siguiente"]');
-      const slideIndicator = document.querySelector('.slide-indicator .current');
-      let currentSlide = 0;
-      
-      function updateSlide() {
-        previewSlides.forEach((slide, i) => {
-          slide.classList.toggle('active', i === currentSlide);
-        });
-        if (slideIndicator) slideIndicator.textContent = currentSlide + 1;
-        if (prevBtn) prevBtn.disabled = currentSlide === 0;
-        if (nextBtn) nextBtn.disabled = currentSlide === previewSlides.length - 1;
-      }
-      
-      if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-          if (currentSlide > 0) {
-            currentSlide--;
-            updateSlide();
-          }
-        });
-      }
-      
-      if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-          if (currentSlide < previewSlides.length - 1) {
-            currentSlide++;
-            updateSlide();
-          }
-        });
-      }
-      
-      // Auto-rotate slides
-      setInterval(() => {
-        currentSlide = (currentSlide + 1) % previewSlides.length;
-        updateSlide();
-      }, 4000);
-      
-      // VirusTotal rescan button
-      const rescanBtn = document.getElementById('vt-rescan');
-      if (rescanBtn) {
-        rescanBtn.addEventListener('click', async () => {
-          const originalText = rescanBtn.innerHTML;
-          rescanBtn.innerHTML = '<svg class="icon spin" aria-hidden="true"><use href="#i-spark"/></svg> Escaneando...';
-          rescanBtn.disabled = true;
-          
-          try {
-            // This would call your backend to trigger a rescan
-            await fetch('/api/virustotal/rescan', { method: 'POST' });
-            setTimeout(() => location.reload(), 2000);
-          } catch (e) {
-            rescanBtn.innerHTML = originalText;
-            rescanBtn.disabled = false;
-          }
-        });
-      }
-      
-      // Smooth scroll for anchor links
-      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-          const target = document.querySelector(this.getAttribute('href'));
-          if (target) {
-            e.preventDefault();
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        });
-      });
-      
-      // Parallax effect for hero orbs
-      let ticking = false;
-      function updateParallax() {
-        const scrollY = window.scrollY;
-        const orbs = document.querySelectorAll('.orb');
-        orbs.forEach((orb, i) => {
-          const speed = 0.3 + (i * 0.1);
-          orb.style.transform = `translate3d(0, ${scrollY * speed}px, 0)`;
-        });
-        ticking = false;
-      }
-      
-      window.addEventListener('scroll', () => {
-        if (!ticking) {
-          requestAnimationFrame(updateParallax);
-          ticking = true;
-        }
-      });
-    })();
-  </script>
+  <div class="toast" role="status" aria-live="polite" aria-atomic="true" data-toast></div>
 </body>
 </html>

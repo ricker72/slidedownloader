@@ -22,7 +22,7 @@ test('el workflow usa acciones oficiales, caché npm y matriz de Node', () => {
   assert.match(workflow, /cache: npm/);
   assert.match(workflow, /fail-fast: false/);
 
-  for (const version of ['18', '20', '22', '24']) {
+  for (const version of ['22', '24', '26']) {
     assert.match(workflow, new RegExp(`node: \\[[^\\]]*'${version}'`));
   }
 });
@@ -45,6 +45,7 @@ test('el workflow instala, verifica y ejecuta la suite completa', () => {
     fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')
   );
   assert.equal(packageJson.scripts.typecheck, 'tsc --noEmit -p jsconfig.json');
+  assert.equal(packageJson.engines.node, '^22 || ^24 || >=26');
 
   assert.match(workflow, /github\.event\.pull_request\.base\.sha/);
   assert.match(workflow, /run: npm test\s*$/m);
