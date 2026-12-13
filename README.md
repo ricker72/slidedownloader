@@ -5,7 +5,7 @@
 <div align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express.js](https://img.shields.io/badge/Express.js-5.x-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/es/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/es/docs/Web/CSS)
@@ -88,7 +88,7 @@ Los skills de `skills/` y `.cursor/rules/` siguen disponibles para Cursor; los d
 | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) | Frontend | 5 | Estructura de la interfaz |
 | ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) | Frontend | 3 | Estilos y animaciones |
 | ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) | Frontend | ES6+ | Lógica interactiva |
-| ![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=flat-square&logo=nodedotjs&logoColor=white) | Backend | >=18 | Entorno de ejecución |
+| ![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=flat-square&logo=nodedotjs&logoColor=white) | Backend | 22, 24, 26+ | Entorno de ejecución |
 | ![Express.js](https://img.shields.io/badge/Express.js-5.x-000000?style=flat-square&logo=express&logoColor=white) | Backend | 5.x | Framework web y API |
 | ![Puppeteer](https://img.shields.io/badge/Puppeteer-22.x-4080F0?style=flat-square&logo=puppeteer&logoColor=white) | Renderizador | 22.x | Extracción de slides (servidor externo) |
 | ![PptxGenJS](https://img.shields.io/badge/PptxGenJS-3.x-0066CC?style=flat-square) | Generación | 3.x | Creación de archivos PPTX |
@@ -249,7 +249,7 @@ El proyecto está escrito principalmente en **JavaScript (ES6+)** para tanto el 
 
 ## ✅ Integración continua
 
-Cada pull request ejecuta `.github/workflows/tests.yml` en Node 18, 20, 22 y 24. El workflow instala con `npm ci`, verifica los tipos con `npm run typecheck` (`tsc --noEmit` sobre el JSDoc de los servicios de generación), comprueba la sintaxis de `server/app.js` y `public/app.js`, valida el whitespace del diff y corre la suite con `npm test`. No usa secretos ni despliega.
+Cada pull request ejecuta `.github/workflows/tests.yml` en Node 22, 24 y 26. El workflow instala con `npm ci`, verifica los tipos con `npm run typecheck` (`tsc --noEmit` sobre el JSDoc de los servicios de generación), comprueba la sintaxis de `server/app.js` y `public/app.js`, valida el whitespace del diff y corre la suite con `npm test`. No usa secretos ni despliega.
 
 Para reproducirlo en local:
 
