@@ -1094,9 +1094,9 @@ Safari Web Extension:
 
 # Trabajo web adicional — Rediseño de la página pública de la extensión
 
-**Fecha:** 2026-12-12  
-**Rama:** feat/extension-landing-redesign  
-**Pull Request:** https://github.com/ricker72/slidedownloader/pull/1  
+**Fecha:** 2026-12-12
+**Rama:** feat/extension-landing-redesign
+**Pull Request:** https://github.com/ricker72/slidedownloader/pull/1
 **Alcance:** página pública de instalación y validación de distribución; no modifica el motor de descarga ni el core de la extensión.
 
 ## Diagnóstico aplicado
@@ -1162,5 +1162,5 @@ La suite incluye el smoke test HTTP que levanta Express en un puerto local y ver
 - La integración en main y el despliegue de Vercel dependen de revisar y fusionar el Pull Request.
 - No se verificó un resultado de antivirus de VirusTotal en tiempo real; se exponen los informes y hashes sin atribuir resultados inexistentes.
 
-**Estado de implementación y CI: COMPLETADO.**  
+**Estado de implementación y CI: COMPLETADO.**
 **Estado de publicación: PENDIENTE DE MERGE Y DESPLIEGUE.**
