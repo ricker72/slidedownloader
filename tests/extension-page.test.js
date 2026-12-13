@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -138,4 +139,9 @@ test('el comando npm test utiliza el runner portable de la suite raíz', () => {
   assert.match(runner, /readdirSync\(testDirectory/);
   assert.match(runner, /--test/);
   assert.match(runner, /stdio: 'inherit'/);
+});
+
+
+test('el JavaScript de la landing pasa el parser de Node sin ejecutarse', () => {
+  assert.doesNotThrow(() => new vm.Script(js, { filename: 'public/extension-page.js' }));
 });
