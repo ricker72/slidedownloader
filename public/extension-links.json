@@ -1,25 +1,37 @@
 {
-  "version": 1,
-  "status": "prelaunch",
-  "stores": {
-    "chrome": null,
-    "firefox": null,
-    "edge": null,
-    "opera": null,
-    "safari": null
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "release": {
+    "tag": "V.0.1.0",
+    "url": "https://github.com/ricker72/slidedownloader/releases/tag/V.0.1.0"
   },
-  "releases": {
-    "chromium": null,
-    "firefoxSigned": null,
-    "source": "https://github.com/ricker72/slidedownloader"
+  "downloads": {
+    "chromium": {
+      "browser": "Chrome / Chromium",
+      "package": "ZIP",
+      "fileName": "slidedownloader-chromium-0.1.0.zip",
+      "sizeBytes": 58864,
+      "url": "https://github.com/ricker72/slidedownloader/releases/download/V.0.1.0/slidedownloader-chromium-0.1.0.zip",
+      "sha256": "b99941b3e47fbe3070bb75d9580b911ea19ecc71531872d55081cec580793ddd",
+      "virusTotalFileReport": "https://www.virustotal.com/gui/file/b99941b3e47fbe3070bb75d9580b911ea19ecc71531872d55081cec580793ddd/detection"
+    },
+    "firefox": {
+      "browser": "Firefox",
+      "package": "XPI",
+      "fileName": "slidedownloader-firefox-0.1.0.xpi",
+      "sizeBytes": 58903,
+      "url": "https://github.com/ricker72/slidedownloader/releases/download/V.0.1.0/slidedownloader-firefox-0.1.0.xpi",
+      "sha256": "e7137bf13862bbd7e01db1a202eeb330542625f7f5b0451e0dd86bb32bdf8fe0",
+      "virusTotalFileReport": "https://www.virustotal.com/gui/file/e7137bf13862bbd7e01db1a202eeb330542625f7f5b0451e0dd86bb32bdf8fe0/detection"
+    }
   },
-  "compatibility": {
-    "chrome": "planned",
-    "brave": "planned",
-    "edge": "planned",
-    "opera": "planned",
-    "vivaldi": "planned",
-    "firefox": "planned",
-    "safari": "planned"
-  }
+  "virusTotal": {
+    "urlReport": "https://www.virustotal.com/gui/url/98b2fce29a1642707d2b238e9f8c2882bf69fac13d834f18f863a464b7c2b4a8/gti-summary",
+    "urlReportScope": "URL de descarga del paquete Chromium; no representa el análisis de los archivos",
+    "fileReports": {
+      "chromium": "https://www.virustotal.com/gui/file/b99941b3e47fbe3070bb75d9580b911ea19ecc71531872d55081cec580793ddd/detection",
+      "firefox": "https://www.virustotal.com/gui/file/e7137bf13862bbd7e01db1a202eeb330542625f7f5b0451e0dd86bb32bdf8fe0/detection"
+    }
+  },
+  "repository": "https://github.com/ricker72/slidedownloader"
 }

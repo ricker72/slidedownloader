@@ -1,559 +1,213 @@
-/**
- * SlideDownloader — Extension Landing Page (Modern Redesign)
- *
- * Features:
- * - Dynamic browser cards with install status
- * - VirusTotal integration for security verification
- * - Scroll animations with IntersectionObserver
- * - Hero preview with slide navigation
- * - Auto-detection of user's browser
- * - Smooth scroll for anchor links
- * - Parallax background effects
- */
-
-(async function () {
+(() => {
   "use strict";
 
-  // ============================================================
-  // Configuration
-  // ============================================================
-  const LINKS_URL = "extension-links.json";
-  const VT_API_BASE = "/api/virustotal"; // Backend endpoint for VirusTotal
-  let linksData = null;
+  const RELEASE_FILES = {
+    chromium: "slidedownloader-chromium-0.1.0.zip",
+    firefox: "slidedownloader-firefox-0.1.0.xpi"
+  };
+  const SHA256_PATTERN = /^[a-f0-9]{64}$/i;
+  const VT_FILE_BASE = "https://www.virustotal.com/gui/file/";
+  const VT_URL_REPORT = "https://www.virustotal.com/gui/url/98b2fce29a1642707d2b238e9f8c2882bf69fac13d834f18f863a464b7c2b4a8/gti-summary";
 
-  // ============================================================
-  // Utility Functions
-  // ============================================================
-  function createElement(tag, attributes = {}, children = []) {
-    const el = document.createElement(tag);
-    Object.entries(attributes).forEach(([key, value]) => {
-      if (key === "dataset") {
-        Object.entries(value).forEach(([k, v]) => (el.dataset[k] = v));
-      } else if (key === "style" && typeof value === "object") {
-        Object.assign(el.style, value);
-      } else if (key.startsWith("on") && typeof value === "function") {
-        el.addEventListener(key.slice(2), value);
-      } else {
-        el.setAttribute(key, value);
-      }
-    });
-    children.forEach((child) => {
-      if (typeof child === "string") {
-        el.appendChild(document.createTextNode(child));
-      } else if (child instanceof Node) {
-        el.appendChild(child);
-      }
-    });
-    return el;
+  function isAllowedReleaseUrl(value, fileName, tag) {
+    if (typeof value !== "string" || typeof fileName !== "string" || typeof tag !== "string") return false;
+    try {
+      const url = new URL(value);
+      const allowedFile = Object.values(RELEASE_FILES).includes(fileName);
+      return allowedFile &&
+        url.protocol === "https:" &&
+        url.hostname === "github.com" &&
+        url.pathname === "/ricker72/slidedownloader/releases/download/" + tag + "/" + fileName;
+    } catch {
+      return false;
+    }
   }
 
-  function svgIcon(name, size = 24) {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("class", "icon");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("width", size);
-    svg.setAttribute("height", size);
-    const use = document.createElementNS(ns, "use");
-    use.setAttributeNS("http://www.w3.org/1999/xlink", "href", `#i-${name}`);
-    svg.appendChild(use);
-    return svg;
-  }
-
-  function createElementNS(ns, tag, attributes = {}) {
-    const el = document.createElementNS(ns, tag);
-    Object.entries(attributes).forEach(([key, value]) => {
-      if (key === "href") {
-        el.setAttributeNS("http://www.w3.org/1999/xlink", key, value);
-      } else {
-        el.setAttribute(key, value);
-      }
-    });
-    return el;
-  }
-
-  // ============================================================
-  // Browser Detection
-  // ============================================================
   function detectBrowser() {
-    const ua = navigator.userAgent;
-    const uaLower = ua.toLowerCase();
-
-    // Brave often identifies as Chrome; no reliable detection without specific APIs
-    if (uaLower.includes("edg/") || uaLower.includes("edge/")) return "edge";
-    if (uaLower.includes("opr/") || uaLower.includes("opera")) return "opera";
-    if (uaLower.includes("vivaldi")) return "vivaldi";
-    if (uaLower.includes("firefox")) return "firefox";
-    if (uaLower.includes("safari") && !uaLower.includes("chrome") && !uaLower.includes("chromium")) return "safari";
-    if (uaLower.includes("chrome") || uaLower.includes("chromium")) return "chrome";
-    if (uaLower.includes("brave")) return "brave";
-
+    const ua = navigator.userAgent || "";
+    if (/Firefox\//i.test(ua)) return "firefox";
+    if (/(Edg|OPR|Opera|Vivaldi|Brave)\//i.test(ua)) return "chromium";
+    if (/(Chrome|Chromium)\//i.test(ua)) return "chromium";
     return "unknown";
   }
 
-  // ============================================================
-  // Load Links Configuration
-  // ============================================================
-  async function loadLinks() {
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return "";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function announce(message) {
+    const toast = document.querySelector("[data-toast]");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    window.setTimeout(() => toast.classList.remove("is-visible"), 2600);
+  }
+
+  async function copyText(value) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    if (!copied) throw new Error("El navegador no permitió copiar el texto.");
+  }
+
+  function initCopyButtons() {
+    document.querySelectorAll("[data-copy-hash]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const key = button.dataset.copyHash;
+        const hashElement = document.querySelector('[data-hash="' + key + '"]');
+        const value = hashElement ? hashElement.textContent.trim() : "";
+        if (!SHA256_PATTERN.test(value)) {
+          announce("No se encontró un hash válido para copiar.");
+          return;
+        }
+
+        const originalLabel = button.textContent;
+        button.disabled = true;
+        try {
+          await copyText(value);
+          button.textContent = "Copiado";
+          announce("SHA-256 copiado al portapapeles.");
+        } catch {
+          announce("No se pudo copiar. Selecciona el hash y cópialo manualmente.");
+        } finally {
+          window.setTimeout(() => {
+            button.textContent = originalLabel;
+            button.disabled = false;
+          }, 1800);
+        }
+      });
+    });
+  }
+
+  function applyReleaseConfig(config) {
+    if (!config || config.schemaVersion !== 1 || !/^\d+\.\d+\.\d+$/.test(config.version || "")) return;
+
+    document.querySelectorAll("[data-version]").forEach((element) => {
+      element.textContent = config.version;
+    });
+
+    const tag = config.release && config.release.tag;
+    const downloads = config.downloads || {};
+
+    Object.entries(RELEASE_FILES).forEach(([key, expectedFile]) => {
+      const item = downloads[key];
+      const expectedPackage = key === "chromium" ? "ZIP" : "XPI";
+      if (!item || item.fileName !== expectedFile || item.package !== expectedPackage) return;
+      if (!isAllowedReleaseUrl(item.url, expectedFile, tag)) return;
+      if (!SHA256_PATTERN.test(item.sha256 || "")) return;
+
+      const browserCard = key === "chromium" ? "chrome" : "firefox";
+      const download = document.querySelector('[data-download="' + key + '"]');
+      const name = document.querySelector('[data-file-name="' + key + '"]');
+      const size = document.querySelector('[data-file-size="' + key + '"]');
+      const hash = document.querySelector('[data-hash="' + key + '"]');
+      const report = document.querySelector('[data-browser-card="' + browserCard + '"] .hash-report-link');
+
+      if (download) {
+        download.href = item.url;
+        download.dataset.releaseVerified = "true";
+      }
+      if (name) name.textContent = item.fileName;
+      if (size && Number.isFinite(item.sizeBytes)) size.textContent = formatBytes(item.sizeBytes);
+      if (hash) hash.textContent = item.sha256.toLowerCase();
+      if (report) report.href = VT_FILE_BASE + item.sha256.toLowerCase() + "/detection";
+    });
+
+    const urlReport = config.virusTotal && config.virusTotal.urlReport;
+    const urlReportLink = document.querySelector(".virustotal-panel .button-outline");
+    if (urlReportLink && urlReport === VT_URL_REPORT) {
+      urlReportLink.href = urlReport;
+    }
+
+    document.documentElement.dataset.releaseConfig = "loaded";
+  }
+
+  async function loadReleaseConfig() {
     try {
-      const response = await fetch(LINKS_URL, { cache: "no-cache" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      linksData = await response.json();
-    } catch (error) {
-      console.warn("[Extension page] No se pudo cargar extension-links.json:", error);
-      // Fallback por defecto
-      linksData = {
-        version: 1,
-        status: "prelaunch",
-        stores: { chrome: null, firefox: null, edge: null, opera: null, safari: null, vivaldi: null },
-        releases: { chromium: null, firefoxSigned: null, source: "https://github.com/ricker72/slidedownloader" },
-        compatibility: { chrome: "planned", brave: "planned", edge: "planned", opera: "planned", vivaldi: "planned", firefox: "planned", safari: "planned" }
-      };
-    }
-  }
-
-  // ============================================================
-  // VirusTotal Integration
-  // ============================================================
-  async function loadVirusTotalStats() {
-    try {
-      const response = await fetch(`${VT_API_BASE}/stats`, { cache: "no-cache" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      updateVirusTotalUI(data);
-    } catch (error) {
-      console.warn("[Extension page] No se pudieron cargar stats de VirusTotal:", error);
-      // Set fallback values
-      setVTFallback();
-    }
-  }
-
-  function updateVirusTotalUI(data) {
-    const detectionsEl = document.getElementById("vt-detections");
-    const enginesEl = document.getElementById("vt-engines");
-    const lastScanEl = document.getElementById("vt-last-scan");
-
-    if (detectionsEl) detectionsEl.textContent = `${data.malicious || 0}/${data.total || 0}`;
-    if (enginesEl) enginesEl.textContent = data.total || "—";
-    if (lastScanEl && data.lastScan) {
-      const date = new Date(data.lastScan);
-      lastScanEl.textContent = date.toLocaleDateString("es-ES", {
-        year: "numeric", month: "short", day: "numeric"
+      const response = await fetch("/extension-links.json", {
+        cache: "no-cache",
+        headers: { Accept: "application/json" }
       });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      applyReleaseConfig(await response.json());
+    } catch {
+      // Los enlaces y hashes permanecen disponibles en el HTML si el JSON no carga.
+      document.documentElement.dataset.releaseConfig = "fallback";
     }
   }
 
-  function setVTFallback() {
-    const detectionsEl = document.getElementById("vt-detections");
-    const enginesEl = document.getElementById("vt-engines");
-    const lastScanEl = document.getElementById("vt-last-scan");
+  function initBrowserRecommendation() {
+    const browser = detectBrowser();
+    if (browser === "unknown") return;
+    const card = document.querySelector('[data-browser-card="' + (browser === "firefox" ? "firefox" : "chrome") + '"]');
+    if (!card) return;
+    card.classList.add("is-recommended");
 
-    if (detectionsEl) detectionsEl.textContent = "0/0";
-    if (enginesEl) enginesEl.textContent = "—";
-    if (lastScanEl) lastScanEl.textContent = "—";
-  }
-
-  // ============================================================
-  // Render Install Cards
-  // ============================================================
-  const BROWSER_INFO = {
-    chrome: { name: "Chrome", icon: "chrome", storeName: "Chrome Web Store", storeHint: "Instalación directa", color: "#4285F4" },
-    brave: { name: "Brave", icon: "brave", storeName: "Chrome Web Store", storeHint: "Compatible (usa Chrome Web Store)", color: "#FB542B" },
-    edge: { name: "Edge", icon: "edge", storeName: "Edge Add-ons", storeHint: "Preferir tienda oficial", color: "#0078D7" },
-    opera: { name: "Opera", icon: "opera", storeName: "Opera Add-ons", storeHint: "Preferir tienda oficial", color: "#FF1B2D" },
-    vivaldi: { name: "Vivaldi", icon: "vivaldi", storeName: "Chrome Web Store", storeHint: "Ruta Chromium compatible", color: "#EF3939" },
-    firefox: { name: "Firefox", icon: "firefox", storeName: "Mozilla Add-ons", storeHint: "XPI firmado por Mozilla", color: "#FF7139" },
-    safari: { name: "Safari", icon: "safari", storeName: "App Store", storeHint: "Safari Web Extension", color: "#00A1E4" }
-  };
-
-  const ICONS = {
-    chrome: "chrome", brave: "brave", edge: "edge",
-    opera: "opera", vivaldi: "vivaldi", firefox: "firefox", safari: "safari"
-  };
-
-  function getStatusClass(status) {
-    switch (status) {
-      case "available": return "status-available";
-      case "testing": return "status-testing";
-      case "planned": return "status-planned";
-      case "unavailable": return "status-unavailable";
-      default: return "status-planned";
+    let note = card.querySelector("[data-browser-recommendation]");
+    if (!note) {
+      note = document.createElement("span");
+      note.className = "browser-recommended";
+      note.dataset.browserRecommendation = "true";
+      note.textContent = "Coincide con tu navegador";
+      const button = card.querySelector(".button-download");
+      if (button) card.insertBefore(note, button);
     }
+    note.hidden = false;
   }
 
-  function getStatusLabel(status) {
-    switch (status) {
-      case "available": return "Disponible";
-      case "testing": return "En pruebas";
-      case "planned": return "Próximamente";
-      case "unavailable": return "No disponible";
-      default: return "Próximamente";
-    }
-  }
+  function initRevealAnimations() {
+    const reduceMotion = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
 
-  function renderInstallCard(key, isDetected) {
-    const info = BROWSER_INFO[key];
-    const compat = linksData?.compatibility?.[key] || "planned";
-    const storeUrl = linksData?.stores?.[key];
-    const hasStore = typeof storeUrl === "string" && storeUrl.length > 0;
+    const targets = document.querySelectorAll(".section-heading, .download-card, .install-guide, .feature-card, .security-intro, .integrity-panel, .virustotal-panel, .faq-item");
+    if (!targets.length) return;
 
-    const card = createElement("article", {
-      class: "install-card" + (isDetected ? " install-card--detected" : ""),
-      style: isDetected ? "--card-accent: " + info.color + ";" : ""
-    }, [
-      createElement("div", { class: "install-card__icon" }, [
-        createElement("svg", { class: "icon", "aria-hidden": "true", width: "32", height: "32" }, [
-          createElementNS("http://www.w3.org/2000/svg", "use", { "href": `#i-${ICONS[key] || "chrome"}` })
-        ])
-      ]),
-      createElement("h3", { class: "install-card__name" }, info.name),
-      createElement("span", { class: "install-card__status " + getStatusClass(compat) }, getStatusLabel(compat)),
-      createElement("ul", { class: "install-card__features" }, [
-        createElement("li", {}, [svgIcon("check"), " Detección de SlideShare y Scribd"]),
-        createElement("li", {}, [svgIcon("check"), " Vista previa de diapositivas"]),
-        createElement("li", {}, [svgIcon("check"), " PDF, PPTX, DOCX, TXT, MD"]),
-        createElement("li", {}, [svgIcon("check"), " Manejo de 429 y límites"])
-      ]),
-      createElement(
-        "a",
-        {
-          class: "btn btn-primary install-card__action" + (hasStore ? "" : " btn--disabled"),
-          href: hasStore ? storeUrl : "#",
-          target: hasStore ? "_blank" : "",
-          rel: hasStore ? "noopener noreferrer" : "",
-          "aria-disabled": hasStore ? "false" : "true",
-          onclick: hasStore ? null : (e) => e.preventDefault()
-        },
-        [hasStore ? `Instalar desde ${info.storeName}` : "Próximamente", hasStore ? svgIcon("external-link", 18) : ""]
-      )
-    ]);
-
-    return card;
-  }
-
-  // ============================================================
-  // Render Manual Steps
-  // ============================================================
-  function renderManualSteps() {
-    const steps = [
-      { title: "Descarga el archivo", desc: "Obtén el ZIP (Chromium) o XPI (Firefox) desde GitHub Releases." },
-      { title: "Abre la página de extensiones", desc: "Chrome: chrome://extensions · Firefox: about:addons · Edge: edge://extensions" },
-      { title: "Activa el modo desarrollador", desc: "Interruptor en la esquina superior derecha (Chromium) o engranaje > Depuración (Firefox)." },
-      { title: "Arrastra y suelta", desc: "Arrastra el archivo .zip/.xpi a la página de extensiones. Confirma la instalación." },
-      { title: "Fija la extensión", desc: "Haz clic en el icono de puzzle > SlideDownloader > Fijar para acceso rápido." }
-    ];
-
-    return createElement("div", { class: "manual-steps" }, steps.map((step, i) =>
-      createElement("div", { class: "manual-step" }, [
-        createElement("span", { class: "manual-step__number" }, String(i + 1)),
-        createElement("div", { class: "manual-step__content" }, [
-          createElement("h3", {}, step.title),
-          createElement("p", {}, step.desc)
-        ])
-      ])
-    ));
-  }
-
-  // ============================================================
-  // Render FAQ
-  // ============================================================
-  function renderFAQ() {
-    const faqs = [
-      {
-        q: "¿Cuándo estará disponible en la Chrome Web Store?",
-        a: "Actualmente en fase de revisión interna. El estado cambiará a “Disponible” cuando tengamos la URL confirmada. Puedes instalarla manualmente desde GitHub Releases (ver instrucciones arriba)."
-      },
-      {
-        q: "¿Funciona en Brave, Edge, Opera o Vivaldi?",
-        a: "Sí, todos son navegadores basados en Chromium y son compatibles técnicamente. Brave y Vivaldi usan la Chrome Web Store; Edge y Opera tienen sus propias tiendas (preferibles para distribución oficial)."
-      },
-      {
-        q: "¿Y en Firefox?",
-        a: "La extensión tiene un manifiesto MV3 específico para Firefox (event page + sidebar_action). El XPI se firma mediante Mozilla Add-ons (AMO) antes de distribución pública."
-      },
-      {
-        q: "¿Habrá versión para Safari?",
-        a: "Está planificada como Safari Web Extension (empaquetada con Xcode). Requiere macOS para desarrollo y firma. El estado se actualizará cuando pase las pruebas de instalación y descarga en Safari."
-      },
-      {
-        q: "¿La extensión lee mis datos personales o el contenido de las páginas?",
-        a: "No. Solo detecta URLs públicas de SlideShare/Scribd en la pestaña activa cuando abres el panel. No accede a cookies, historial, contraseñas ni contenido privado. Ver <a href='/privacy'>Política de privacidad</a>."
-      },
-      {
-        q: "¿Qué formatos soporta exactamente?",
-        a: "SlideShare: PDF, PPTX, PPSX, POTX, DOCX, TXT, MD. Scribd: PDF, PPTX, PPSX, POTX, DOCX (máx. 60 páginas, solo si el autor permite la descarga)."
-      },
-      {
-        q: "¿Cómo se gestiona el límite de rate (429)?",
-        a: "La extensión muestra un mensaje con los segundos de espera (retryAfter) y no reintenta automáticamente. Tú decides cuándo volver a intentar la descarga."
-      }
-    ];
-
-    return createElement("div", { class: "faq-list" }, faqs.map((faq) =>
-      createElement("details", { class: "faq-item" }, [
-        createElement("summary", { class: "faq-question" }, [faq.q, svgIcon("chevron-down", 24)]),
-        createElement("div", { class: "faq-answer" }, [createElement("p", {}, faq.a)])
-      ])
-    ));
-  }
-
-  // ============================================================
-  // Initialization
-  // ============================================================
-  async function init() {
-    await loadLinks();
-    await loadVirusTotalStats();
-
-    const detected = detectBrowser();
-    const grid = document.getElementById("install-grid");
-    const manual = document.getElementById("manual-steps");
-    const faq = document.getElementById("faq-list");
-
-    if (grid) {
-      const browsers = Object.keys(BROWSER_INFO);
-      // Put detected browser first
-      const ordered = [detected, ...browsers.filter((b) => b !== detected)];
-      grid.append(...ordered.map((key, i) => renderInstallCard(key, i === 0)));
-    }
-
-    if (manual) {
-      manual.appendChild(renderManualSteps());
-    }
-
-    if (faq) {
-      faq.appendChild(renderFAQ());
-    }
-
-    // Highlight detected browser card
-    const detectedCard = document.querySelector(".install-card--detected");
-    if (detectedCard) {
-      detectedCard.style.boxShadow = "0 0 0 3px var(--sd-brand), var(--sd-shadow-lg)";
-    }
-  }
-
-  // ============================================================
-  // Scroll Animations (IntersectionObserver)
-  // ============================================================
-  function initScrollAnimations() {
-    const observerOptions = {
-      root: null,
-      rootMargin: "0px 0px -50px 0px",
-      threshold: 0.1
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("animate-in");
-          observer.unobserve(entry.target);
-        }
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        currentObserver.unobserve(entry.target);
       });
-    }, observerOptions);
+    }, { rootMargin: "0px 0px -48px 0px", threshold: 0.08 });
 
-    // Observe all elements with data-animate
-    document.querySelectorAll('[data-animate]').forEach(el => {
-      observer.observe(el);
+    targets.forEach((element) => {
+      element.classList.add("reveal");
+      observer.observe(element);
     });
   }
 
-  // ============================================================
-  // Hero Preview Slide Navigation
-  // ============================================================
-  function initHeroPreview() {
-    const previewSlides = document.querySelectorAll('.preview-slide');
-    const prevBtn = document.querySelector('.nav-btn[aria-label="Anterior"]');
-    const nextBtn = document.querySelector('.nav-btn[aria-label="Siguiente"]');
-    const slideIndicator = document.querySelector('.slide-indicator .current');
-    let currentSlide = 0;
-
-    function updateSlide() {
-      previewSlides.forEach((slide, i) => {
-        slide.classList.toggle('active', i === currentSlide);
-      });
-      if (slideIndicator) slideIndicator.textContent = currentSlide + 1;
-      if (prevBtn) prevBtn.disabled = currentSlide === 0;
-      if (nextBtn) nextBtn.disabled = currentSlide === previewSlides.length - 1;
-    }
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        if (currentSlide > 0) {
-          currentSlide--;
-          updateSlide();
-        }
-      });
-    }
-
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        if (currentSlide < previewSlides.length - 1) {
-          currentSlide++;
-          updateSlide();
-        }
-      });
-    }
-
-    // Auto-rotate slides
-    setInterval(() => {
-      currentSlide = (currentSlide + 1) % previewSlides.length;
-      updateSlide();
-    }, 5000);
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft' && currentSlide > 0) {
-        currentSlide--;
-        updateSlide();
-      } else if (e.key === 'ArrowRight' && currentSlide < previewSlides.length - 1) {
-        currentSlide++;
-        updateSlide();
-      }
+  function initFooterYear() {
+    const year = String(new Date().getFullYear());
+    document.querySelectorAll("[data-current-year]").forEach((element) => {
+      element.textContent = year;
     });
   }
 
-  // ============================================================
-  // VirusTotal Rescan Button
-  // ============================================================
-  function initVirusTotalRescan() {
-    const rescanBtn = document.getElementById('vt-rescan');
-    if (!rescanBtn) return;
-
-    rescanBtn.addEventListener('click', async () => {
-      const originalText = rescanBtn.innerHTML;
-      rescanBtn.innerHTML = '<svg class="icon spin" aria-hidden="true"><use href="#i-spark"/></svg> Escaneando...';
-      rescanBtn.disabled = true;
-
-      try {
-        // This would call your backend to trigger a rescan
-        await fetch(`${VT_API_BASE}/rescan`, { method: 'POST' });
-        setTimeout(() => location.reload(), 2000);
-      } catch (e) {
-        rescanBtn.innerHTML = originalText;
-        rescanBtn.disabled = false;
-      }
-    });
+  function init() {
+    initBrowserRecommendation();
+    initCopyButtons();
+    initFooterYear();
+    initRevealAnimations();
+    loadReleaseConfig();
   }
 
-  // ============================================================
-  // Smooth Scroll for Anchor Links
-  // ============================================================
-  function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function(e) {
-        const targetId = this.getAttribute('href');
-        if (targetId === '#') return;
-        const target = document.querySelector(targetId);
-        if (target) {
-          e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-  }
-
-  // ============================================================
-   // Parallax Effect for Hero Orbs
-   // ============================================================
-  function initParallax() {
-    let ticking = false;
-
-    function updateParallax() {
-      const scrollY = window.scrollY;
-      const orbs = document.querySelectorAll('.orb');
-      orbs.forEach((orb, i) => {
-        const speed = 0.15 + (i * 0.05);
-        orb.style.transform = `translate3d(0, ${scrollY * speed}px, 0) scale(1)`;
-      });
-      ticking = false;
-    }
-
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(updateParallax);
-        ticking = true;
-      }
-    }, { passive: true });
-  }
-
-  // ============================================================
-  // Hero Preview Auto-rotate
-  // ============================================================
-  function initHeroPreviewAutoRotate() {
-    const previewSlides = document.querySelectorAll('.preview-slide');
-    if (previewSlides.length === 0) return;
-
-    let currentSlide = 0;
-    const prevBtn = document.querySelector('.nav-btn[aria-label="Anterior"]');
-    const nextBtn = document.querySelector('.nav-btn[aria-label="Siguiente"]');
-    const slideIndicator = document.querySelector('.slide-indicator .current');
-
-    function updateSlide() {
-      previewSlides.forEach((slide, i) => {
-        slide.classList.toggle('active', i === currentSlide);
-      });
-      if (slideIndicator) slideIndicator.textContent = currentSlide + 1;
-      if (prevBtn) prevBtn.disabled = currentSlide === 0;
-      if (nextBtn) nextBtn.disabled = currentSlide === previewSlides.length - 1;
-    }
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        if (currentSlide > 0) {
-          currentSlide--;
-          updateSlide();
-        }
-      });
-    }
-
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        if (currentSlide < previewSlides.length - 1) {
-          currentSlide++;
-          updateSlide();
-        }
-      });
-    }
-
-    // Auto-rotate slides
-    setInterval(() => {
-      currentSlide = (currentSlide + 1) % previewSlides.length;
-      updateSlide();
-    }, 5000);
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft' && currentSlide > 0) {
-        currentSlide--;
-        updateSlide();
-      } else if (e.key === 'ArrowRight' && currentSlide < previewSlides.length - 1) {
-        currentSlide++;
-        updateSlide();
-      }
-    });
-  }
-
-  // ============================================================
-  // Boot
-  // ============================================================
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", async () => {
-      await init();
-      initScrollAnimations();
-      initHeroPreview();
-      initHeroPreviewAutoRotate();
-      initVirusTotalRescan();
-      initSmoothScroll();
-      initParallax();
-    });
+    document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {
-    (async () => {
-      await init();
-      initScrollAnimations();
-      initHeroPreview();
-      initHeroPreviewAutoRotate();
-      initVirusTotalRescan();
-      initSmoothScroll();
-      initParallax();
-    })();
+    init();
   }
 })();
