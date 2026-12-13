@@ -1158,9 +1158,9 @@ La suite incluye el smoke test HTTP que levanta Express en un puerto local y ver
 ## Límites pendientes
 
 - No se ejecutó una comprobación visual manual en Chrome/Firefox con navegador gráfico.
-- No se realizó un despliegue de producción ni se afirma que la página pública ya haya cambiado.
-- La integración en main y el despliegue de Vercel dependen de revisar y fusionar el Pull Request.
+- No se realizó un despliegue de producción ni se afirma que la página pública de producción ya haya cambiado. Vercel sí generó un preview listo para este PR: https://slidedownloader-git-feat-extension-landing-redesign-ricker2.vercel.app/extension
+- La integración en main y el despliegue de producción dependen de revisar y fusionar el Pull Request.
 - No se verificó un resultado de antivirus de VirusTotal en tiempo real; se exponen los informes y hashes sin atribuir resultados inexistentes.
 
 **Estado de implementación y CI: COMPLETADO.**
-**Estado de publicación: PENDIENTE DE MERGE Y DESPLIEGUE.**
+**Estado de publicación: PREVIEW LISTO; PRODUCCIÓN PENDIENTE DE MERGE Y DESPLIEGUE.**
