@@ -16,17 +16,31 @@ const testFiles = fs.readdirSync(testDirectory, { withFileTypes: true })
 
 if (testFiles.length === 0) {
   process.stderr.write('No se encontraron pruebas .test.js en tests/.\n');
-  process.exitCode = 1;
-} else {
-  const result = spawnSync(process.execPath, ['--test', ...testFiles], {
+  process.exit(1);
+}
+
+let failedFiles = 0;
+
+for (const file of testFiles) {
+  process.stdout.write('\n=== ' + file + ' ===\n');
+  const result = spawnSync(process.execPath, ['--test', file], {
     cwd: root,
-    stdio: 'inherit'
+    stdio: 'inherit',
+    timeout: 120000
   });
 
   if (result.error) {
-    process.stderr.write(result.error.message + '\n');
-    process.exitCode = 1;
-  } else {
-    process.exitCode = result.status === null ? 1 : result.status;
+    process.stderr.write(file + ': ' + result.error.message + '\n');
+    failedFiles += 1;
+  } else if (result.status !== 0) {
+    process.stderr.write(file + ': terminó con código ' + String(result.status) + '\n');
+    failedFiles += 1;
   }
+}
+
+if (failedFiles > 0) {
+  process.stderr.write('\nFallaron ' + failedFiles + ' archivo(s) de prueba.\n');
+  process.exitCode = 1;
+} else {
+  process.stdout.write('\nTodos los archivos de prueba finalizaron correctamente (' + testFiles.length + ').\n');
 }
